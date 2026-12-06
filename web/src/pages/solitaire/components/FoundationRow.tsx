@@ -24,7 +24,7 @@ export function FoundationRow({
 
   return (
     <div
-      className="grid gap-3"
+      className="grid gap-3.5"
       style={{
         gridTemplateColumns: `repeat(${foundations.length}, minmax(0, 1fr))`,
       }}
@@ -50,7 +50,7 @@ export function FoundationRow({
                 onClickSlot(slot.slotIndex);
               }
             }}
-            className={`min-h-[112px] rounded-2xl border p-3 flex flex-col justify-between transition-all cursor-pointer select-none ${
+            className={`min-h-[132px] rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between transition-all cursor-pointer select-none ${
               isOpen
                 ? 'border-amber-400/45 bg-gradient-to-br from-amber-500/15 via-slate-900/90 to-slate-950/90 shadow-lg shadow-amber-950/20'
                 : 'border-dashed border-slate-700/80 bg-slate-900/40 hover:border-slate-500/80'
@@ -61,23 +61,23 @@ export function FoundationRow({
             {isOpen ? (
               <>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <Crown className="h-4 w-4 text-amber-400 shrink-0" />
-                    <span className="text-xs sm:text-sm font-bold text-amber-100 truncate">
+                  <div className="flex items-start gap-2 min-w-0">
+                    <Crown className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span className="text-sm sm:text-base font-bold text-amber-100 leading-snug break-words">
                       {slot.categoryTitle}
                     </span>
                   </div>
-                  <span className="font-mono text-xs font-bold text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded-md border border-amber-400/30 shrink-0">
+                  <span className="font-mono text-xs font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-400/30 shrink-0">
                     {slot.placedWords.length}/{slot.targetCount}
                   </span>
                 </div>
 
                 {/* Progress dots + placed word pills */}
-                <div className="mt-2 flex flex-wrap gap-1">
+                <div className="mt-3 flex flex-wrap gap-1.5">
                   {slot.placedWords.map((word) => (
                     <span
                       key={word.id}
-                      className="rounded-md bg-slate-800/90 border border-slate-600/60 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200"
+                      className="rounded-md bg-slate-800/90 border border-slate-600/60 px-2 py-0.5 text-xs font-semibold text-slate-100"
                     >
                       {word.label}
                     </span>
@@ -87,7 +87,7 @@ export function FoundationRow({
                   }).map((_, idx) => (
                     <span
                       key={`empty-${idx}`}
-                      className="rounded-md border border-dashed border-amber-500/25 px-2 py-0.5 text-[10px] text-amber-500/40"
+                      className="rounded-md border border-dashed border-amber-500/30 px-2.5 py-0.5 text-xs text-amber-500/45"
                     >
                       •
                     </span>
@@ -99,10 +99,10 @@ export function FoundationRow({
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800/80 border border-white/5">
                   <Sparkles className="h-4 w-4 text-slate-500" />
                 </div>
-                <div className="text-[11px] font-medium text-slate-400">
+                <div className="text-xs font-medium text-slate-400">
                   Empty Category Slot
                 </div>
-                <div className="text-[10px] text-slate-500">Place a Crown card</div>
+                <div className="text-[11px] text-slate-500">Place a Crown card</div>
               </div>
             )}
           </div>

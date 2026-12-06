@@ -410,10 +410,9 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
         </div>
       </div>
 
-      {/* Main Grid: Board + Puzzle Selector Sidebar */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Game Board */}
-        <div className="xl:col-span-9 space-y-5 rounded-2xl border border-white/10 bg-[#0d1322]/90 p-4 sm:p-6 shadow-2xl relative">
+      {/* Full-Width Game Board */}
+      <div className="space-y-6">
+        <div className="w-full space-y-5 rounded-2xl border border-white/10 bg-[#0d1322]/90 p-5 sm:p-7 shadow-2xl relative">
           {/* HUD Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
@@ -494,7 +493,7 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
           )}
 
           {/* Top Zone: Stock/Waste + Foundation Slots */}
-          <div className="flex flex-col lg:flex-row gap-4 lg:items-stretch">
+          <div className="flex flex-col xl:flex-row gap-5 xl:items-stretch">
             <StockWaste
               stock={gameState.stock}
               waste={gameState.waste}
@@ -641,23 +640,23 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
           )}
         </div>
 
-        {/* Sidebar: Puzzle Pack Selector & Personal Stats */}
-        <aside className="xl:col-span-3 space-y-4">
+        {/* Bottom Section: Personal Progress & Puzzle Packs */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {stats && (
-            <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 space-y-3">
+            <div className="lg:col-span-3 rounded-2xl border border-white/10 bg-slate-900/70 p-4 sm:p-5 space-y-3">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Your Progress
               </h2>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-xl bg-slate-950/70 border border-white/5 p-2.5">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-slate-950/70 border border-white/5 p-3">
                   <div className="text-[11px] text-slate-400">Solved</div>
-                  <div className="font-mono text-lg font-bold text-white">
+                  <div className="font-mono text-xl font-bold text-white">
                     {stats.summary.puzzles_solved}/{stats.summary.total_puzzles}
                   </div>
                 </div>
-                <div className="rounded-xl bg-slate-950/70 border border-white/5 p-2.5">
+                <div className="rounded-xl bg-slate-950/70 border border-white/5 p-3">
                   <div className="text-[11px] text-slate-400">Win Streak</div>
-                  <div className="font-mono text-lg font-bold text-amber-300">
+                  <div className="font-mono text-xl font-bold text-amber-300">
                     {stats.summary.current_streak}
                   </div>
                 </div>
@@ -665,31 +664,35 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
             </div>
           )}
 
-          <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 space-y-3">
-            <div className="flex items-center justify-between">
+          <div
+            className={`${
+              stats ? 'lg:col-span-9' : 'lg:col-span-12'
+            } rounded-2xl border border-white/10 bg-slate-900/70 p-4 sm:p-5 space-y-4`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Puzzle Packs ({filteredPuzzles.length})
               </h2>
+
+              <div className="flex flex-wrap gap-1.5">
+                {(['all', 'easy', 'medium', 'hard'] as const).map((tier) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    onClick={() => setDifficultyFilter(tier)}
+                    className={`rounded-lg px-3 py-1 text-xs font-semibold capitalize transition-colors ${
+                      difficultyFilter === tier
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {tier}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {(['all', 'easy', 'medium', 'hard'] as const).map((tier) => (
-                <button
-                  key={tier}
-                  type="button"
-                  onClick={() => setDifficultyFilter(tier)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold capitalize transition-colors ${
-                    difficultyFilter === tier
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {tier}
-                </button>
-              ))}
-            </div>
-
-            <div className="space-y-2 max-h-[460px] overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
               {filteredPuzzles.map((puzzle) => {
                 const isSelected = puzzle.id === activePuzzle.id;
                 return (
@@ -700,7 +703,7 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
                       setSelectedPuzzleId(puzzle.id);
                       startPuzzle(puzzle, mode);
                     }}
-                    className={`w-full text-left rounded-xl border p-3 transition-all ${
+                    className={`w-full text-left rounded-xl border p-3.5 transition-all ${
                       isSelected
                         ? 'border-indigo-400/60 bg-indigo-500/15 shadow'
                         : 'border-white/5 bg-slate-950/50 hover:border-white/15 hover:bg-slate-900'
@@ -714,7 +717,7 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
                         <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                       )}
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
                       <span
                         className={`rounded border px-1.5 py-0.5 font-semibold capitalize ${
                           DIFFICULTY_STYLES[puzzle.difficulty]
@@ -727,7 +730,7 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
                       </span>
                     </div>
                     {puzzle.best_moves !== null && (
-                      <div className="mt-1 font-mono text-[10px] text-indigo-300">
+                      <div className="mt-1.5 font-mono text-[11px] text-indigo-300">
                         Best: {puzzle.best_moves} moves
                       </div>
                     )}
@@ -736,7 +739,7 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
               })}
             </div>
           </div>
-        </aside>
+        </section>
       </div>
 
       {/* Rules Modal */}

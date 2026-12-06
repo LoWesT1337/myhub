@@ -1,7 +1,6 @@
 import type { DragEvent } from 'react';
-import type { CardSource, HintSuggestion, SolitaireCard } from '../types';
+import type { CardSource, GameState, HintSuggestion, SolitaireCard } from '../types';
 import { getMovableStack } from '../engine';
-import type { GameState } from '../types';
 import { CardView } from './CardView';
 
 interface TableauBoardProps {
@@ -34,7 +33,7 @@ export function TableauBoard({
 
   return (
     <div
-      className="grid gap-3 items-start"
+      className="grid gap-3.5 sm:gap-4 items-start"
       style={{
         gridTemplateColumns: `repeat(${state.tableau.length}, minmax(0, 1fr))`,
       }}
@@ -51,7 +50,7 @@ export function TableauBoard({
               e.preventDefault();
               onDropOnColumn(colIndex);
             }}
-            className={`min-h-[260px] rounded-2xl border p-2 transition-all ${
+            className={`min-h-[300px] sm:min-h-[340px] rounded-2xl border p-2.5 sm:p-3 transition-all ${
               column.length === 0
                 ? 'border-dashed border-slate-700/80 bg-slate-900/30 hover:border-slate-500/80 cursor-pointer flex items-center justify-center'
                 : 'border-white/5 bg-slate-900/40'
@@ -63,7 +62,7 @@ export function TableauBoard({
             }}
           >
             {column.length === 0 ? (
-              <span className="text-xs font-medium text-slate-500 select-none">
+              <span className="text-xs sm:text-sm font-medium text-slate-500 select-none">
                 Empty Col {colIndex + 1}
               </span>
             ) : (
@@ -81,13 +80,13 @@ export function TableauBoard({
                     hint.source.colIndex === colIndex &&
                     cardIndex >= hint.source.cardIndex;
 
-                  // Overlap face-down cards tightly, give face-up cards comfortable spacing
+                  // Keep upper card header + label completely uncovered (~68-76px exposed)
                   const overlapClass =
                     cardIndex === 0
                       ? ''
                       : column[cardIndex - 1].faceUp
-                        ? '-mt-8 sm:-mt-10'
-                        : '-mt-9 sm:-mt-10';
+                        ? '-mt-11 sm:-mt-12'
+                        : '-mt-6 sm:-mt-7';
 
                   return (
                     <div

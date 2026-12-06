@@ -16,7 +16,7 @@ export function Layout({ activeTab, onSelectTab, health, children }: LayoutProps
   return (
     <div className="min-h-screen flex flex-col text-slate-100">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b101b]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 h-16">
+        <div className="mx-auto flex max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16">
           {/* Brand + Navigation Tabs */}
           <div className="flex items-center gap-6 overflow-x-auto">
             <button
@@ -90,7 +90,7 @@ export function Layout({ activeTab, onSelectTab, health, children }: LayoutProps
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 mx-auto w-full max-w-[1560px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {children}
       </main>
     </div>
