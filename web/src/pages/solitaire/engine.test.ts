@@ -24,6 +24,7 @@ const SAMPLE_PUZZLE: PuzzleSummary = {
   categories: [
     { id: 'citrus', title: 'Citrus', words: ['LEMON', 'LIME', 'ORANGE', 'POMELO'] },
     { id: 'planets', title: 'Planets', words: ['MARS', 'VENUS', 'SATURN', 'NEPTUNE'] },
+    { id: 'trees', title: 'Trees', words: ['OAK', 'MAPLE', 'BIRCH', 'PINE'] },
   ],
 };
 
@@ -31,7 +32,9 @@ describe('Association Solitaire engine', () => {
   it('deals cards into tableau and stock with at least one visible crown card', () => {
     const state = createGameState(SAMPLE_PUZZLE, 'classic', 42);
     const tableauCount = state.tableau.reduce((acc, col) => acc + col.length, 0);
-    expect(tableauCount + state.stock.length).toBe(10);
+    expect(tableauCount).toBe(10);
+    expect(state.stock.length).toBe(5);
+    expect(tableauCount + state.stock.length).toBe(15);
 
     const visibleCrown = state.tableau.some(
       (col) => col.length > 0 && col[col.length - 1].kind === 'crown' && col[col.length - 1].faceUp
@@ -110,15 +113,28 @@ describe('Association Solitaire engine', () => {
   it('supports stock draw, recycling, and undo', () => {
     let state = createGameState(SAMPLE_PUZZLE, 'classic', 12);
     const initialStock = state.stock.length;
+    expect(initialStock).toBeGreaterThan(0);
+
     state = drawFromStock(state);
     expect(state.stock.length).toBe(initialStock - 1);
     expect(state.waste.length).toBe(1);
     expect(state.movesUsed).toBe(1);
 
-    state = undoMove(state);
+    // Exhaust stock then recycle waste
+    while (state.stock.length > 0) {
+      state = drawFromStock(state);
+    }
+    expect(state.stock.length).toBe(0);
+    expect(state.waste.length).toBe(initialStock);
+
+    state = drawFromStock(state);
     expect(state.stock.length).toBe(initialStock);
     expect(state.waste.length).toBe(0);
-    expect(state.movesUsed).toBe(0);
+
+    // Undo restores previous step
+    state = undoMove(state);
+    expect(state.stock.length).toBe(0);
+    expect(state.waste.length).toBe(initialStock);
     expect(state.undosUsed).toBe(1);
   });
 

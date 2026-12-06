@@ -8,7 +8,6 @@ interface CardViewProps {
   isSelected: boolean;
   isHintSource: boolean;
   isShaking?: boolean;
-  stackedOffsetIndex?: number;
   onClick?: () => void;
   onDoubleClick?: () => void;
   onDragStart?: (e: DragEvent<HTMLDivElement>) => void;
