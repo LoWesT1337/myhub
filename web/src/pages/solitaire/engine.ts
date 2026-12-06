@@ -50,16 +50,29 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
 }
 
 function getColumnHeights(tableauColumns: number, totalCards: number): number[] {
+  let heights: number[];
   if (tableauColumns === 4) {
-    return [1, 2, 3, 4];
+    heights = [1, 2, 3, 4];
+  } else if (tableauColumns === 5 && totalCards >= 28) {
+    heights = [2, 3, 3, 4, 4];
+  } else if (tableauColumns === 5) {
+    heights = [2, 2, 3, 3, 4];
+  } else if (tableauColumns === 6) {
+    heights = totalCards >= 40 ? [2, 3, 4, 4, 5, 5] : [2, 3, 3, 4, 4, 4];
+  } else if (tableauColumns === 7) {
+    heights = totalCards >= 60 ? [3, 4, 4, 5, 5, 6, 6] : [2, 3, 4, 4, 5, 5, 5];
+  } else {
+    heights = Array.from({ length: tableauColumns }, (_, i) => Math.min(5, i + 1));
   }
-  if (tableauColumns === 5 && totalCards >= 28) {
-    return [2, 3, 3, 4, 4];
+
+  // Ensure at least 1 card remains for stock when possible on small custom decks
+  const sum = heights.reduce((acc, h) => acc + h, 0);
+  if (sum > totalCards) {
+    return Array.from({ length: tableauColumns }, (_, i) =>
+      i < totalCards ? 1 : 0
+    );
   }
-  if (tableauColumns === 5) {
-    return [2, 2, 3, 3, 4];
-  }
-  return Array.from({ length: tableauColumns }, (_, i) => Math.min(4, i + 1));
+  return heights;
 }
 
 export function createGameState(
@@ -108,27 +121,32 @@ export function createGameState(
 
   const stock: SolitaireCard[] = shuffled.slice(cursor).map((c) => ({ ...c, faceUp: false }));
 
-  // Guarantee at least one crown card is immediately visible on the opening tableau
-  const hasVisibleCrown = tableau.some((col) => col.length > 0 && col[col.length - 1].kind === 'crown');
-  if (!hasVisibleCrown) {
+  // Guarantee at least 1 (or 2 on mega boards) crown cards are immediately visible on the opening tableau
+  const desiredVisibleCrowns = puzzle.categories.length >= 8 ? 2 : 1;
+  const countVisibleCrowns = () =>
+    tableau.filter((col) => col.length > 0 && col[col.length - 1].kind === 'crown').length;
+
+  for (let colIdx = 0; colIdx < tableau.length && countVisibleCrowns() < desiredVisibleCrowns; colIdx++) {
+    const col = tableau[colIdx];
+    if (col.length === 0 || col[col.length - 1].kind === 'crown') continue;
+
     const stockCrownIdx = stock.findIndex((c) => c.kind === 'crown');
-    if (stockCrownIdx !== -1 && tableau.length > 0 && tableau[0].length > 0) {
-      const topCard = tableau[0][tableau[0].length - 1];
+    if (stockCrownIdx !== -1) {
+      const topCard = col[col.length - 1];
       const crownCard = stock[stockCrownIdx];
-      tableau[0][tableau[0].length - 1] = { ...crownCard, faceUp: true };
+      col[col.length - 1] = { ...crownCard, faceUp: true };
       stock[stockCrownIdx] = { ...topCard, faceUp: false };
-    } else {
-      // Check face-down tableau cards
-      outer: for (let c = 0; c < tableau.length; c++) {
-        for (let r = 0; r < tableau[c].length - 1; r++) {
-          if (tableau[c][r].kind === 'crown') {
-            const topIdx = tableau[0].length - 1;
-            const topCard = tableau[0][topIdx];
-            const crownCard = tableau[c][r];
-            tableau[0][topIdx] = { ...crownCard, faceUp: true };
-            tableau[c][r] = { ...topCard, faceUp: false };
-            break outer;
-          }
+      continue;
+    }
+
+    outer: for (let c = 0; c < tableau.length; c++) {
+      for (let r = 0; r < tableau[c].length - 1; r++) {
+        if (tableau[c][r].kind === 'crown') {
+          const topCard = col[col.length - 1];
+          const crownCard = tableau[c][r];
+          col[col.length - 1] = { ...crownCard, faceUp: true };
+          tableau[c][r] = { ...topCard, faceUp: false };
+          break outer;
         }
       }
     }

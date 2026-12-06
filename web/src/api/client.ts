@@ -9,7 +9,7 @@ export interface PuzzleSummary {
   slug: string;
   title: string;
   pack: string;
-  difficulty: 'easy' | 'medium' | 'hard';
+  difficulty: 'easy' | 'medium' | 'hard' | 'mega';
   foundation_slots: number;
   tableau_columns: number;
   move_limit: number;
@@ -33,7 +33,7 @@ export interface SolitaireStatsResponse {
     id: number;
     puzzle_id: number;
     puzzle_title: string;
-    difficulty: 'easy' | 'medium' | 'hard';
+    difficulty: 'easy' | 'medium' | 'hard' | 'mega';
     mode: 'classic' | 'relaxed';
     won: boolean;
     moves_used: number;

@@ -153,4 +153,37 @@ describe('Association Solitaire engine', () => {
     expect(hint.message).toContain('Crown');
     expect(hint.target).toEqual({ type: 'foundation', slotIndex: 0 });
   });
+
+  it('supports mega boards with 7 columns, 10 categories, and 6 words per category', () => {
+    const megaPuzzle: PuzzleSummary = {
+      id: 99,
+      slug: 'mega-test',
+      title: 'Mega Test',
+      pack: 'Mega Boards',
+      difficulty: 'mega',
+      foundation_slots: 5,
+      tableau_columns: 7,
+      move_limit: 128,
+      wins_count: 0,
+      plays_count: 0,
+      best_moves: null,
+      categories: Array.from({ length: 10 }, (_, idx) => ({
+        id: `cat-${idx}`,
+        title: `Category ${idx}`,
+        words: Array.from({ length: 6 }, (_, wIdx) => `WORD_${idx}_${wIdx}`),
+      })),
+    };
+
+    const state = createGameState(megaPuzzle, 'classic', 101);
+    const tableauCount = state.tableau.reduce((acc, col) => acc + col.length, 0);
+    expect(state.tableau).toHaveLength(7);
+    expect(state.foundations).toHaveLength(5);
+    expect(tableauCount + state.stock.length).toBe(70);
+    expect(state.categoryTargetMap['cat-0']).toBe(6);
+
+    const visibleCrowns = state.tableau.filter(
+      (col) => col.length > 0 && col[col.length - 1].kind === 'crown' && col[col.length - 1].faceUp
+    );
+    expect(visibleCrowns.length).toBeGreaterThanOrEqual(2);
+  });
 });

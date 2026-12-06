@@ -26,7 +26,8 @@ solitaireRouter.get('/puzzles', async (_req, res) => {
         CASE p.difficulty
           WHEN 'easy' THEN 1
           WHEN 'medium' THEN 2
-          ELSE 3
+          WHEN 'hard' THEN 3
+          ELSE 4
         END,
         p.id ASC
     `);

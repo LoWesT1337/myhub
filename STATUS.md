@@ -11,7 +11,7 @@
 | M2: Backend & Database | Express + TypeScript API, PostgreSQL migrations, 12 seeded puzzles, stats endpoints | Done |
 | M3: Frontend & Association Solitaire | Sleek dark-mode My Hub shell, Home landing page, full Association Solitaire game (Undo, Hint, Classic/Relaxed) | Done |
 | M4: Verification & Release | Docker Compose build/boot, DB & API checks, engine unit tests, live verification | Done |
-| M5: Bigger Association Solitaire Puzzles | Larger boards and puzzle packs with more cards per category and more categories per puzzle | Planned |
+| M5: Bigger Association Solitaire Puzzles | Larger boards and puzzle packs with more cards per category and more categories per puzzle | Done |
 | M6: Workouts & Calorie Tracking | New page with workout logging, calorie tracking, calendar view, and PostgreSQL meals database | Planned |
 | M7: Planned Projects & Kanban | New page for projects, tasks, subtasks, and a Kanban board backed by PostgreSQL | Planned |
 | M8: General Notes | New page for personal markdown/general notes persisted in PostgreSQL | Planned |
@@ -25,3 +25,4 @@
 - **2026-12-06 (M4):** Verified full Docker Compose stack (`db`, `api`, `web`) healthy on port `8080`, confirmed 12 seeded puzzles in PostgreSQL, and passed all 5 Association Solitaire engine unit tests via Vitest.
 - **2026-12-06 (UI Polish):** Expanded Association Solitaire playing area to full container width (`1560px`), moved Puzzle Packs & Progress below the board, removed category title truncation in Foundation slots, and aligned stacked card labels to the top exposed strip so stacked words remain fully readable.
 - **2026-12-06 (Roadmap):** Added planned future milestones M5–M9 (bigger Association Solitaire puzzles, Workouts & Calorie Tracking, Planned Projects + Kanban, General Notes, and Simple Todo List).
+- **2026-12-06 (M5):** Added `mega` difficulty tier, updated DB constraint migration, added 6 larger Association Solitaire puzzles (6–10 categories, 5–6 words per category, up to 70 cards across 7 tableau columns and 5 foundation slots), updated engine dealing/UI filters, and added unit tests.

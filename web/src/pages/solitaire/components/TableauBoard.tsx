@@ -32,12 +32,13 @@ export function TableauBoard({
   };
 
   return (
-    <div
-      className="grid gap-3.5 sm:gap-4 items-start"
-      style={{
-        gridTemplateColumns: `repeat(${state.tableau.length}, minmax(0, 1fr))`,
-      }}
-    >
+    <div className="overflow-x-auto pb-1">
+      <div
+        className="grid gap-3.5 sm:gap-4 items-start min-w-[720px]"
+        style={{
+          gridTemplateColumns: `repeat(${state.tableau.length}, minmax(0, 1fr))`,
+        }}
+      >
       {state.tableau.map((column, colIndex) => {
         const isHintTarget =
           hint?.target?.type === 'tableau' && hint.target.colIndex === colIndex;
@@ -112,6 +113,7 @@ export function TableauBoard({
           </div>
         );
       })}
+      </div>
     </div>
   );
 }

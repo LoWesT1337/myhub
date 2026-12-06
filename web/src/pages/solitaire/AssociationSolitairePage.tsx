@@ -41,12 +41,13 @@ const DIFFICULTY_STYLES: Record<PuzzleSummary['difficulty'], string> = {
   easy: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
   medium: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
   hard: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  mega: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
 };
 
 export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitairePageProps) {
   const [puzzles, setPuzzles] = useState<PuzzleSummary[]>([]);
   const [stats, setStats] = useState<SolitaireStatsResponse | null>(null);
-  const [difficultyFilter, setDifficultyFilter] = useState<'all' | 'easy' | 'medium' | 'hard'>('all');
+  const [difficultyFilter, setDifficultyFilter] = useState<'all' | 'easy' | 'medium' | 'hard' | 'mega'>('all');
   const [selectedPuzzleId, setSelectedPuzzleId] = useState<number | null>(null);
   const [mode, setMode] = useState<GameMode>('classic');
   const [gameState, setGameState] = useState<GameState | null>(null);
@@ -675,7 +676,7 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
               </h2>
 
               <div className="flex flex-wrap gap-1.5">
-                {(['all', 'easy', 'medium', 'hard'] as const).map((tier) => (
+                {(['all', 'easy', 'medium', 'hard', 'mega'] as const).map((tier) => (
                   <button
                     key={tier}
                     type="button"
@@ -695,6 +696,7 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
               {filteredPuzzles.map((puzzle) => {
                 const isSelected = puzzle.id === activePuzzle.id;
+                const totalWords = puzzle.categories.reduce((acc, c) => acc + c.words.length, 0);
                 return (
                   <button
                     key={puzzle.id}
@@ -726,7 +728,8 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
                         {puzzle.difficulty}
                       </span>
                       <span>
-                        {puzzle.categories.length} groups • {puzzle.foundation_slots} slots
+                        {puzzle.categories.length} groups • {totalWords} words •{' '}
+                        {puzzle.foundation_slots} slots
                       </span>
                     </div>
                     {puzzle.best_moves !== null && (
@@ -768,8 +771,8 @@ export function AssociationSolitairePage({ onStatsUpdated }: AssociationSolitair
               <li>
                 <strong className="text-white">Match Words:</strong> Place matching{' '}
                 <strong className="text-white">Word cards</strong> into their open Category slot.
-                Once all 4 words of a category are placed, the slot clears and frees up for another
-                Crown card!
+                Once all words of a category are placed (4–6 depending on the puzzle), the slot
+                clears and frees up for another Crown card!
               </li>
               <li>
                 <strong className="text-white">Stack in Tableau:</strong> Uncover hidden face-down

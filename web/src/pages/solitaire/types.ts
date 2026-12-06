@@ -39,7 +39,7 @@ export interface GameSnapshot {
 export interface GameState extends GameSnapshot {
   puzzleId: number;
   puzzleTitle: string;
-  difficulty: 'easy' | 'medium' | 'hard';
+  difficulty: 'easy' | 'medium' | 'hard' | 'mega';
   mode: GameMode;
   moveLimit: number;
   totalCategories: number;

@@ -7,13 +7,18 @@ export async function runMigrations(): Promise<void> {
       slug TEXT UNIQUE NOT NULL,
       title TEXT NOT NULL,
       pack TEXT NOT NULL,
-      difficulty TEXT NOT NULL CHECK (difficulty IN ('easy', 'medium', 'hard')),
+      difficulty TEXT NOT NULL CHECK (difficulty IN ('easy', 'medium', 'hard', 'mega')),
       foundation_slots INTEGER NOT NULL,
       tableau_columns INTEGER NOT NULL,
       move_limit INTEGER NOT NULL,
       categories JSONB NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    ALTER TABLE solitaire_puzzles DROP CONSTRAINT IF EXISTS solitaire_puzzles_difficulty_check;
+    ALTER TABLE solitaire_puzzles
+      ADD CONSTRAINT solitaire_puzzles_difficulty_check
+      CHECK (difficulty IN ('easy', 'medium', 'hard', 'mega'));
 
     CREATE TABLE IF NOT EXISTS solitaire_runs (
       id SERIAL PRIMARY KEY,
