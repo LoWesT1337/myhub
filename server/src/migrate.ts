@@ -192,5 +192,25 @@ export async function runMigrations(): Promise<void> {
     );
 
     CREATE INDEX IF NOT EXISTS idx_todos_completed_due ON todos(completed, due_date ASC NULLS LAST, created_at DESC);
+
+    -- M11: Quick Drop (Encrypted Clipboard & File Share)
+    CREATE TABLE IF NOT EXISTS drop_items (
+      id SERIAL PRIMARY KEY,
+      kind TEXT NOT NULL CHECK (kind IN ('text', 'file')),
+      title TEXT,
+      encrypted_text TEXT,
+      original_filename TEXT,
+      storage_key TEXT,
+      mime_type TEXT,
+      size_bytes INTEGER NOT NULL DEFAULT 0,
+      iv_hex TEXT NOT NULL,
+      auth_tag_hex TEXT NOT NULL,
+      is_sensitive BOOLEAN NOT NULL DEFAULT FALSE,
+      burn_after_read BOOLEAN NOT NULL DEFAULT FALSE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_drop_items_expires_at ON drop_items(expires_at);
   `);
 }

@@ -11,6 +11,7 @@ import { fitnessRouter } from './routes/fitness.js';
 import { projectsRouter } from './routes/projects.js';
 import { notesRouter } from './routes/notes.js';
 import { todosRouter } from './routes/todos.js';
+import { dropRouter, startDropCleanupScheduler } from './routes/drop.js';
 
 const PORT = Number(process.env.PORT || 4000);
 
@@ -18,6 +19,7 @@ async function bootstrap() {
   await waitForDatabase();
   await runMigrations();
   await ensureAuthInitialized();
+  await startDropCleanupScheduler();
   await seedPuzzles();
   await seedStarterMeals();
 
@@ -33,6 +35,7 @@ async function bootstrap() {
   app.use('/api/projects', requireAuth, projectsRouter);
   app.use('/api/notes', requireAuth, notesRouter);
   app.use('/api/todos', requireAuth, todosRouter);
+  app.use('/api/drop', requireAuth, dropRouter);
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`My Hub API listening on port ${PORT}`);

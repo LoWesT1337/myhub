@@ -28,6 +28,9 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgresql://myhub:myhub_secret@db:5432/myhub}
       MYHUB_PASSWORD: ${MYHUB_PASSWORD:-}
       AUTH_SECRET: ${AUTH_SECRET:-}
+      DROPS_DIR: /data/drops
+    volumes:
+      - drops_data:/data/drops
     depends_on:
       db:
         condition: service_healthy
@@ -51,3 +54,4 @@ services:
 
 volumes:
   pgdata:
+  drops_data:

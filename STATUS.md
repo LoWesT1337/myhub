@@ -17,6 +17,7 @@
 | M7: Planned Projects & Kanban | New page for projects, tasks, subtasks, and a Kanban board backed by PostgreSQL | Done |
 | M8: General Notes | New page for personal markdown/general notes persisted in PostgreSQL | Done |
 | M9: Simple Todo List | New page for a lightweight personal todo checklist persisted in PostgreSQL | Done |
+| M11: Quick Drop (Clipboard & File Share) | Encrypted PC ↔ Phone text clipboard & file drop with AES-256-GCM at rest, UUID storage, TTL auto-expiry, burn-after-read, and quota limits | Done |
 
 ## Changelog
 
@@ -32,3 +33,4 @@
 - **2026-12-07 (M6 Enhancement):** Added built-in exercise catalog & smart per-exercise calorie estimation (sets × reps × weight kg + body weight), auto-summing into total workout calories (with manual override), per-exercise `calories_burned` & `body_weight_kg` DB columns, and deduplicated Past Workouts reuse with 1-click **Quick Log** and **Load & Edit**.
 - **2026-12-07 (M7):** Built **Projects** page with PostgreSQL schema (`projects`, `project_tasks`, `project_subtasks`), protected `/api/projects/*` CRUD endpoints, 5-column drag-and-drop Kanban board (`Backlog`, `To Do`, `In Progress`, `Review`, `Done`), List view, task detail modal with live subtask checklists, Home summary integration, and Vitest unit tests.
 - **2026-12-07 (M8 & M9):** Built **Notes** (split-pane markdown studio with categories, tags, pinning, archiving, live preview, and debounced auto-save) and **Todo** (fast quick-add checklist with priorities, due dates, Today/Overdue filters, inline editing, and Clear Completed), both backed by PostgreSQL (`notes`, `todos`) and protected by M10 auth.
+- **2026-12-07 (M11):** Built **Quick Drop** (PC ↔ Phone clipboard & file share) with AES-256-GCM encryption at rest for both text snippets and files, isolated Docker volume (`drops_data:/data/drops`) with UUID filenames outside Nginx, sandboxed `Content-Disposition: attachment` downloads (`CSP: default-src 'none'; sandbox`), 50 MB per-file & 500 MB total quota, TTL auto-expiry cleanup scheduler, masked secrets, and Burn After Reading.

@@ -15,6 +15,7 @@ import type { TodayFitnessSummary } from '../api/fitness';
 import type { NotesSummary } from '../api/notes';
 import type { ProjectsSummary } from '../api/projects';
 import type { TodosSummary } from '../api/todos';
+import type { DropSummary } from '../api/drop';
 
 interface HomePageProps {
   onNavigate: (tab: HubTabId) => void;
@@ -23,6 +24,7 @@ interface HomePageProps {
   projectsSummary: ProjectsSummary | null;
   notesSummary: NotesSummary | null;
   todosSummary: TodosSummary | null;
+  dropSummary: DropSummary | null;
   health: HealthResponse | null;
 }
 
@@ -33,6 +35,7 @@ export function HomePage({
   projectsSummary,
   notesSummary,
   todosSummary,
+  dropSummary,
   health,
 }: HomePageProps) {
   const activeApps = HUB_APPS.filter((a) => a.status === 'active');
@@ -76,6 +79,14 @@ export function HomePage({
               className="inline-flex items-center gap-2 rounded-xl border border-violet-500/35 bg-violet-500/15 px-4 py-2.5 text-sm font-semibold text-violet-200 hover:bg-violet-500/25 transition-all"
             >
               Projects
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('drop')}
+              className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/15 px-4 py-2.5 text-sm font-semibold text-cyan-200 hover:bg-cyan-500/25 transition-all"
+            >
+              Quick Drop{dropSummary && dropSummary.active_count > 0 ? ` (${dropSummary.active_count})` : ''}
               <ArrowRight className="h-4 w-4" />
             </button>
             <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3.5 py-2.5 text-xs font-medium text-slate-300">

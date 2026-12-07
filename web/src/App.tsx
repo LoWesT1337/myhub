@@ -10,9 +10,11 @@ import { fetchTodayFitnessSummary, type TodayFitnessSummary } from './api/fitnes
 import { fetchNotesSummary, type NotesSummary } from './api/notes';
 import { fetchProjectsSummary, type ProjectsSummary } from './api/projects';
 import { fetchTodosSummary, type TodosSummary } from './api/todos';
+import { fetchDropSummary, type DropSummary } from './api/drop';
 import { Layout } from './components/Layout';
 import { LoginScreen } from './components/LoginScreen';
 import { HomePage } from './pages/HomePage';
+import { QuickDropPage } from './pages/drop/QuickDropPage';
 import { FitnessPage } from './pages/fitness/FitnessPage';
 import { NotesPage } from './pages/notes/NotesPage';
 import { ProjectsPage } from './pages/projects/ProjectsPage';
@@ -37,6 +39,7 @@ export function App() {
   const [projectsSummary, setProjectsSummary] = useState<ProjectsSummary | null>(null);
   const [notesSummary, setNotesSummary] = useState<NotesSummary | null>(null);
   const [todosSummary, setTodosSummary] = useState<TodosSummary | null>(null);
+  const [dropSummary, setDropSummary] = useState<DropSummary | null>(null);
 
   const checkAuth = useCallback(async () => {
     try {
@@ -55,18 +58,20 @@ export function App() {
       const h = await fetchHealth();
       setHealth(h);
       const today = getTodayIso();
-      const [s, f, p, n, t] = await Promise.all([
+      const [s, f, p, n, t, d] = await Promise.all([
         fetchSolitaireStats(),
         fetchTodayFitnessSummary(today),
         fetchProjectsSummary(),
         fetchNotesSummary(),
         fetchTodosSummary(today),
+        fetchDropSummary(),
       ]);
       setStats(s);
       setFitnessSummary(f);
       setProjectsSummary(p);
       setNotesSummary(n);
       setTodosSummary(t);
+      setDropSummary(d);
     } catch {
       await checkAuth();
     }
@@ -119,6 +124,7 @@ export function App() {
           projectsSummary={projectsSummary}
           notesSummary={notesSummary}
           todosSummary={todosSummary}
+          dropSummary={dropSummary}
           health={health}
         />
       ) : activeTab === 'fitness' ? (
@@ -129,6 +135,8 @@ export function App() {
         <NotesPage onSummaryUpdated={refreshHubData} />
       ) : activeTab === 'todo' ? (
         <TodoPage onSummaryUpdated={refreshHubData} />
+      ) : activeTab === 'drop' ? (
+        <QuickDropPage onSummaryUpdated={refreshHubData} />
       ) : (
         <AssociationSolitairePage onStatsUpdated={refreshHubData} />
       )}

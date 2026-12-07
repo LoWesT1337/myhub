@@ -15,7 +15,8 @@ A personal, modular dark-mode web application hub hosted via Docker Compose and 
 3. **Projects** — Personal project planner with tasks, nested subtask checklists, List view, and a 5-column drag-and-drop Kanban board (`Backlog`, `To Do`, `In Progress`, `Review`, `Done`).
 4. **Notes** — Split-pane personal markdown notes studio with categories, tags, pinning, archiving, live preview, and auto-save.
 5. **Todo** — Fast personal todo checklist with priorities, due dates, Today/Overdue filters, and 1-click completion.
-6. **Home** — Personal hub landing page with live stats across all modules.
+6. **Quick Drop** — Encrypted PC ↔ Phone text clipboard & file drop (AES-256-GCM at rest, UUID storage outside Nginx, TTL auto-expiry, burn-after-read, 50 MB/file & 500 MB quota).
+7. **Home** — Personal hub landing page with live stats across all modules.
 
 ## Running Locally with Docker
 

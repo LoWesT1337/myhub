@@ -1,7 +1,14 @@
 import type { LucideIcon } from 'lucide-react';
-import { CheckSquare, Crown, Dumbbell, FolderKanban, StickyNote } from 'lucide-react';
+import { CheckSquare, Crown, Dumbbell, FolderKanban, StickyNote, UploadCloud } from 'lucide-react';
 
-export type HubTabId = 'home' | 'association-solitaire' | 'fitness' | 'projects' | 'notes' | 'todo';
+export type HubTabId =
+  | 'home'
+  | 'association-solitaire'
+  | 'fitness'
+  | 'projects'
+  | 'notes'
+  | 'todo'
+  | 'drop';
 
 export interface HubAppDefinition {
   id: string;
@@ -79,6 +86,18 @@ export const HUB_APPS: HubAppDefinition[] = [
     category: 'Productivity',
     icon: CheckSquare,
     accentColor: 'from-rose-500/20 to-amber-500/20 border-rose-500/30',
+  },
+  {
+    id: 'drop',
+    tabId: 'drop',
+    name: 'Quick Drop',
+    tagline: 'Encrypted PC ↔ Phone clipboard & files',
+    description:
+      'AES-256-GCM encrypted text clipboard and file drop with auto-expiry TTL, burn-after-read, masked secrets, and sandboxed downloads.',
+    status: 'active',
+    category: 'Utilities',
+    icon: UploadCloud,
+    accentColor: 'from-cyan-500/20 to-indigo-500/20 border-cyan-500/30',
   },
 ];
 
