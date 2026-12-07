@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
-import { Crown, StickyNote, Timer, Wrench } from 'lucide-react';
+import { CheckSquare, Crown, Dumbbell, FolderKanban, StickyNote } from 'lucide-react';
 
-export type HubTabId = 'home' | 'association-solitaire';
+export type HubTabId = 'home' | 'association-solitaire' | 'fitness';
 
 export interface HubAppDefinition {
   id: string;
@@ -27,40 +27,52 @@ export const HUB_APPS: HubAppDefinition[] = [
     name: 'Association Solitaire',
     tagline: 'Word-category solitaire puzzles',
     description:
-      'Open category crown slots, uncover hidden tableau cards, stack matching words, and clear every group before your moves run out.',
+      'Open category crown slots, uncover hidden tableau cards, stack matching words, and clear every group up to 70-card Mega boards.',
     status: 'active',
     category: 'Games & Puzzles',
     icon: Crown,
     accentColor: 'from-amber-500/20 to-indigo-500/20 border-amber-500/30',
   },
   {
-    id: 'quick-notes',
-    name: 'Scratchpad & Snippets',
-    tagline: 'Instant personal notes & code snippets',
-    description: 'Markdown scratchpad synced to PostgreSQL for quick capture across devices.',
+    id: 'fitness',
+    tabId: 'fitness',
+    name: 'Fitness & Meals',
+    tagline: 'Workouts, macros & Austrian meals DB',
+    description:
+      'Interactive monthly calendar for tracking daily calories, full macros (P/C/F), Austrian starter meals, and detailed workout exercises in metric units.',
+    status: 'active',
+    category: 'Health & Training',
+    icon: Dumbbell,
+    accentColor: 'from-emerald-500/20 to-cyan-500/20 border-emerald-500/30',
+  },
+  {
+    id: 'planned-projects',
+    name: 'Planned Projects & Kanban',
+    tagline: 'Projects, tasks, subtasks & Kanban board',
+    description: 'Organize personal projects with nested tasks, subtasks, and a visual Kanban workflow.',
     status: 'planned',
-    category: 'Productivity',
+    category: 'Planning (M7)',
+    icon: FolderKanban,
+    accentColor: 'from-slate-800/60 to-slate-900/60 border-white/10',
+  },
+  {
+    id: 'general-notes',
+    name: 'General Notes',
+    tagline: 'Personal notes synced to PostgreSQL',
+    description: 'Clean searchable workspace for general notes, ideas, and quick reference.',
+    status: 'planned',
+    category: 'Knowledge (M8)',
     icon: StickyNote,
     accentColor: 'from-slate-800/60 to-slate-900/60 border-white/10',
   },
   {
-    id: 'focus-timer',
-    name: 'Focus & Habit Tracker',
-    tagline: 'Daily routines & Pomodoro sessions',
-    description: 'Track deep work blocks, streaks, and daily personal checklists.',
+    id: 'todo-list',
+    name: 'Simple Todo List',
+    tagline: 'Lightweight daily checklist',
+    description: 'Fast personal todo list for everyday errands and quick action items.',
     status: 'planned',
-    category: 'Routines',
-    icon: Timer,
-    accentColor: 'from-slate-800/60 to-slate-900/60 border-white/10',
-  },
-  {
-    id: 'dev-toolbox',
-    name: 'Personal Utilities',
-    tagline: 'JSON, regex & converters',
-    description: 'Offline-first developer utilities hosted cleanly inside your own container.',
-    status: 'planned',
-    category: 'Tools',
-    icon: Wrench,
+    category: 'Productivity (M9)',
+    icon: CheckSquare,
     accentColor: 'from-slate-800/60 to-slate-900/60 border-white/10',
   },
 ];

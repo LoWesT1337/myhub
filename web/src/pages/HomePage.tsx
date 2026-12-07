@@ -1,21 +1,18 @@
-import { ArrowRight, CheckCircle2, Clock, Flame, Layers, Sparkles, Trophy } from 'lucide-react';
+import { ArrowRight, Clock, Dumbbell, Flame, Layers, Sparkles, Trophy } from 'lucide-react';
 import { HUB_APPS, type HubTabId } from '../registry/apps';
 import type { HealthResponse, SolitaireStatsResponse } from '../api/client';
+import type { TodayFitnessSummary } from '../api/fitness';
 
 interface HomePageProps {
   onNavigate: (tab: HubTabId) => void;
   stats: SolitaireStatsResponse | null;
+  fitnessSummary: TodayFitnessSummary | null;
   health: HealthResponse | null;
 }
 
-export function HomePage({ onNavigate, stats, health }: HomePageProps) {
+export function HomePage({ onNavigate, stats, fitnessSummary, health }: HomePageProps) {
   const activeApps = HUB_APPS.filter((a) => a.status === 'active');
   const plannedApps = HUB_APPS.filter((a) => a.status === 'planned');
-
-  const winRate =
-    stats && stats.summary.total_runs > 0
-      ? Math.round((stats.summary.total_wins / stats.summary.total_runs) * 100)
-      : 0;
 
   return (
     <div className="space-y-8">
@@ -40,6 +37,14 @@ export function HomePage({ onNavigate, stats, health }: HomePageProps) {
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-all"
             >
               Play Association Solitaire
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('fitness')}
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-5 py-2.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-500/25 transition-all"
+            >
+              Open Fitness & Meals
               <ArrowRight className="h-4 w-4" />
             </button>
             <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-4 py-2.5 text-xs font-medium text-slate-300">
@@ -68,21 +73,25 @@ export function HomePage({ onNavigate, stats, health }: HomePageProps) {
 
         <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Current Streak</span>
+            <span>Today&apos;s Calories</span>
             <Flame className="h-4 w-4 text-orange-400" />
           </div>
           <div className="mt-2 font-mono text-2xl font-bold text-white">
-            {stats ? stats.summary.current_streak : '—'}
+            {fitnessSummary
+              ? `${fitnessSummary.today.calories_in} / ${fitnessSummary.goals.daily_calories}`
+              : '—'}
           </div>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Win Rate</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <span>Weekly Workouts</span>
+            <Dumbbell className="h-4 w-4 text-emerald-400" />
           </div>
           <div className="mt-2 font-mono text-2xl font-bold text-white">
-            {stats ? `${winRate}%` : '—'}
+            {fitnessSummary
+              ? `${fitnessSummary.weekly_completed_workouts}/${fitnessSummary.goals.weekly_workouts}`
+              : '—'}
           </div>
         </div>
 

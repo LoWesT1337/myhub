@@ -34,5 +34,74 @@ export async function runMigrations(): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS idx_solitaire_runs_puzzle_id ON solitaire_runs(puzzle_id);
     CREATE INDEX IF NOT EXISTS idx_solitaire_runs_completed_at ON solitaire_runs(completed_at DESC);
+
+    -- M6: Fitness & Meals Tracking
+    CREATE TABLE IF NOT EXISTS fitness_goals (
+      id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+      daily_calories INTEGER NOT NULL DEFAULT 2200,
+      protein_g INTEGER NOT NULL DEFAULT 160,
+      carbs_g INTEGER NOT NULL DEFAULT 220,
+      fat_g INTEGER NOT NULL DEFAULT 70,
+      weekly_workouts INTEGER NOT NULL DEFAULT 4,
+      add_burned_to_budget BOOLEAN NOT NULL DEFAULT FALSE,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    INSERT INTO fitness_goals (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+    CREATE TABLE IF NOT EXISTS meals (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      default_slot TEXT NOT NULL CHECK (default_slot IN ('breakfast', 'lunch', 'dinner', 'snack')),
+      serving_label TEXT NOT NULL DEFAULT '1 Portion',
+      calories INTEGER NOT NULL CHECK (calories >= 0),
+      protein_g NUMERIC(6,1) NOT NULL DEFAULT 0,
+      carbs_g NUMERIC(6,1) NOT NULL DEFAULT 0,
+      fat_g NUMERIC(6,1) NOT NULL DEFAULT 0,
+      is_favorite BOOLEAN NOT NULL DEFAULT FALSE,
+      notes TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS meal_logs (
+      id SERIAL PRIMARY KEY,
+      log_date DATE NOT NULL,
+      slot TEXT NOT NULL CHECK (slot IN ('breakfast', 'lunch', 'dinner', 'snack')),
+      meal_id INTEGER REFERENCES meals(id) ON DELETE SET NULL,
+      name TEXT NOT NULL,
+      servings NUMERIC(5,2) NOT NULL DEFAULT 1,
+      calories INTEGER NOT NULL CHECK (calories >= 0),
+      protein_g NUMERIC(6,1) NOT NULL DEFAULT 0,
+      carbs_g NUMERIC(6,1) NOT NULL DEFAULT 0,
+      fat_g NUMERIC(6,1) NOT NULL DEFAULT 0,
+      logged_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS workout_logs (
+      id SERIAL PRIMARY KEY,
+      log_date DATE NOT NULL,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL CHECK (category IN ('strength', 'cardio', 'hiit', 'mobility', 'sport', 'other')),
+      duration_minutes INTEGER NOT NULL DEFAULT 0,
+      calories_burned INTEGER NOT NULL DEFAULT 0,
+      completed BOOLEAN NOT NULL DEFAULT TRUE,
+      notes TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS workout_exercises (
+      id SERIAL PRIMARY KEY,
+      workout_id INTEGER NOT NULL REFERENCES workout_logs(id) ON DELETE CASCADE,
+      exercise_name TEXT NOT NULL,
+      sets INTEGER NOT NULL DEFAULT 3,
+      reps INTEGER NOT NULL DEFAULT 10,
+      weight_kg NUMERIC(6,2) NOT NULL DEFAULT 0,
+      notes TEXT,
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_meal_logs_date ON meal_logs(log_date);
+    CREATE INDEX IF NOT EXISTS idx_workout_logs_date ON workout_logs(log_date);
+    CREATE INDEX IF NOT EXISTS idx_workout_exercises_workout_id ON workout_exercises(workout_id);
   `);
 }

@@ -1,5 +1,6 @@
 import { pool } from './db.js';
 import { PUZZLE_SEEDS } from './data/puzzles.js';
+import { AUSTRIAN_STARTER_MEALS } from './data/austrianMeals.js';
 
 export async function seedPuzzles(): Promise<void> {
   for (const puzzle of PUZZLE_SEEDS) {
@@ -27,6 +28,35 @@ export async function seedPuzzles(): Promise<void> {
         puzzle.tableau_columns,
         puzzle.move_limit,
         JSON.stringify(puzzle.categories),
+      ]
+    );
+  }
+}
+
+export async function seedStarterMeals(): Promise<void> {
+  const existing = await pool.query<{ count: number }>('SELECT COUNT(*)::int AS count FROM meals');
+  if (existing.rows[0].count > 0) {
+    return;
+  }
+
+  for (const meal of AUSTRIAN_STARTER_MEALS) {
+    await pool.query(
+      `
+      INSERT INTO meals (
+        name, default_slot, serving_label, calories, protein_g, carbs_g, fat_g, is_favorite, notes
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      `,
+      [
+        meal.name,
+        meal.default_slot,
+        meal.serving_label,
+        meal.calories,
+        meal.protein_g,
+        meal.carbs_g,
+        meal.fat_g,
+        Boolean(meal.is_favorite),
+        meal.notes ?? null,
       ]
     );
   }
