@@ -14,6 +14,7 @@ export function GoalsModal({ goals, onClose, onSave }: GoalsModalProps) {
   const [carbsG, setCarbsG] = useState(goals.carbs_g);
   const [fatG, setFatG] = useState(goals.fat_g);
   const [weeklyWorkouts, setWeeklyWorkouts] = useState(goals.weekly_workouts);
+  const [bodyWeightKg, setBodyWeightKg] = useState(goals.body_weight_kg ?? 80);
   const [addBurned, setAddBurned] = useState(goals.add_burned_to_budget);
   const [saving, setSaving] = useState(false);
 
@@ -28,6 +29,7 @@ export function GoalsModal({ goals, onClose, onSave }: GoalsModalProps) {
         fat_g: fatG,
         weekly_workouts: weeklyWorkouts,
         add_burned_to_budget: addBurned,
+        body_weight_kg: bodyWeightKg,
       });
       onClose();
     } finally {
@@ -107,6 +109,22 @@ export function GoalsModal({ goals, onClose, onSave }: GoalsModalProps) {
               onChange={(e) => setFatG(Number(e.target.value))}
               className="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
             />
+          </label>
+
+          <label className="space-y-1 text-xs">
+            <span className="text-slate-300 font-semibold">Body Weight (kg)</span>
+            <input
+              type="number"
+              min={30}
+              max={250}
+              step="0.5"
+              value={bodyWeightKg}
+              onChange={(e) => setBodyWeightKg(Number(e.target.value))}
+              className="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            />
+            <span className="block text-[10px] text-slate-500">
+              Used for exercise calorie estimates
+            </span>
           </label>
         </div>
 

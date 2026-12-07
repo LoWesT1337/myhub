@@ -26,6 +26,7 @@ fitnessRouter.get('/goals', async (_req, res) => {
         fat_g::int,
         weekly_workouts::int,
         add_burned_to_budget,
+        body_weight_kg::float8,
         updated_at
       FROM fitness_goals
       WHERE id = 1
@@ -45,6 +46,7 @@ fitnessRouter.put('/goals', async (req, res) => {
     fat_g,
     weekly_workouts,
     add_burned_to_budget,
+    body_weight_kg = 80,
   } = req.body ?? {};
 
   if (
@@ -70,6 +72,7 @@ fitnessRouter.put('/goals', async (req, res) => {
         fat_g = $4,
         weekly_workouts = $5,
         add_burned_to_budget = $6,
+        body_weight_kg = $7,
         updated_at = NOW()
       WHERE id = 1
       RETURNING
@@ -80,6 +83,7 @@ fitnessRouter.put('/goals', async (req, res) => {
         fat_g::int,
         weekly_workouts::int,
         add_burned_to_budget,
+        body_weight_kg::float8,
         updated_at
       `,
       [
@@ -89,6 +93,7 @@ fitnessRouter.put('/goals', async (req, res) => {
         Math.max(0, Math.round(fat_g)),
         Math.max(1, Math.min(14, Math.round(weekly_workouts))),
         add_burned_to_budget,
+        Math.max(30, Math.min(250, Math.round((Number(body_weight_kg) || 80) * 10) / 10)),
       ]
     );
     res.json({ goals: result.rows[0] });
@@ -108,7 +113,7 @@ fitnessRouter.get('/summary/today', async (req, res) => {
     const [goalsRes, mealsRes, workoutsTodayRes, weeklyWorkoutsRes, mealsCountRes] =
       await Promise.all([
         pool.query(`
-          SELECT daily_calories::int, protein_g::int, carbs_g::int, fat_g::int, weekly_workouts::int, add_burned_to_budget
+          SELECT daily_calories::int, protein_g::int, carbs_g::int, fat_g::int, weekly_workouts::int, add_burned_to_budget, body_weight_kg::float8
           FROM fitness_goals WHERE id = 1
         `),
         pool.query(
@@ -340,6 +345,7 @@ fitnessRouter.get('/day/:date', async (req, res) => {
           sets::int,
           reps::int,
           weight_kg::float8,
+          calories_burned::int,
           notes,
           sort_order::int
         FROM workout_exercises
@@ -752,22 +758,30 @@ fitnessRouter.delete('/meal-logs/:id', async (req, res) => {
   }
 });
 
-// Recent workouts (for quick repeat templates)
+// Deduplicated past workouts (latest version of each unique workout title)
 fitnessRouter.get('/workouts/recent', async (_req, res) => {
   try {
     const workoutsRes = await pool.query(`
+      WITH ranked AS (
+        SELECT
+          id,
+          to_char(log_date, 'YYYY-MM-DD') AS log_date,
+          title,
+          category,
+          duration_minutes::int,
+          calories_burned::int,
+          completed,
+          notes,
+          ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(title)) ORDER BY log_date DESC, id DESC) AS rn,
+          COUNT(*) OVER (PARTITION BY LOWER(TRIM(title)))::int AS times_done
+        FROM workout_logs
+      )
       SELECT
-        id,
-        to_char(log_date, 'YYYY-MM-DD') AS log_date,
-        title,
-        category,
-        duration_minutes::int,
-        calories_burned::int,
-        completed,
-        notes
-      FROM workout_logs
+        id, log_date, title, category, duration_minutes, calories_burned, completed, notes, times_done
+      FROM ranked
+      WHERE rn = 1
       ORDER BY log_date DESC, id DESC
-      LIMIT 8
+      LIMIT 30
     `);
 
     const ids = workoutsRes.rows.map((w) => w.id);
@@ -776,7 +790,9 @@ fitnessRouter.get('/workouts/recent', async (_req, res) => {
     if (ids.length > 0) {
       const exRes = await pool.query(
         `
-        SELECT id, workout_id, exercise_name, sets::int, reps::int, weight_kg::float8, notes, sort_order::int
+        SELECT
+          id, workout_id, exercise_name, sets::int, reps::int,
+          weight_kg::float8, calories_burned::int, notes, sort_order::int
         FROM workout_exercises
         WHERE workout_id = ANY($1::int[])
         ORDER BY sort_order ASC, id ASC
@@ -806,6 +822,7 @@ interface ExerciseInput {
   sets?: number;
   reps?: number;
   weight_kg?: number;
+  calories_burned?: number;
   notes?: string | null;
 }
 
@@ -868,10 +885,12 @@ fitnessRouter.post('/workouts', async (req, res) => {
         const exRes = await client.query(
           `
           INSERT INTO workout_exercises (
-            workout_id, exercise_name, sets, reps, weight_kg, notes, sort_order
+            workout_id, exercise_name, sets, reps, weight_kg, calories_burned, notes, sort_order
           )
-          VALUES ($1, $2, $3, $4, $5, $6, $7)
-          RETURNING id, workout_id, exercise_name, sets::int, reps::int, weight_kg::float8, notes, sort_order::int
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+          RETURNING
+            id, workout_id, exercise_name, sets::int, reps::int,
+            weight_kg::float8, calories_burned::int, notes, sort_order::int
           `,
           [
             workout.id,
@@ -879,6 +898,7 @@ fitnessRouter.post('/workouts', async (req, res) => {
             Math.max(1, Math.round(Number(raw.sets) || 1)),
             Math.max(1, Math.round(Number(raw.reps) || 1)),
             Math.max(0, Number(raw.weight_kg) || 0),
+            Math.max(0, Math.round(Number(raw.calories_burned) || 0)),
             typeof raw.notes === 'string' && raw.notes.trim() ? raw.notes.trim() : null,
             sortOrder++,
           ]
@@ -961,9 +981,9 @@ fitnessRouter.patch('/workouts/:id', async (req, res) => {
         await client.query(
           `
           INSERT INTO workout_exercises (
-            workout_id, exercise_name, sets, reps, weight_kg, notes, sort_order
+            workout_id, exercise_name, sets, reps, weight_kg, calories_burned, notes, sort_order
           )
-          VALUES ($1, $2, $3, $4, $5, $6, $7)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
           `,
           [
             id,
@@ -971,6 +991,7 @@ fitnessRouter.patch('/workouts/:id', async (req, res) => {
             Math.max(1, Math.round(Number(raw.sets) || 1)),
             Math.max(1, Math.round(Number(raw.reps) || 1)),
             Math.max(0, Number(raw.weight_kg) || 0),
+            Math.max(0, Math.round(Number(raw.calories_burned) || 0)),
             typeof raw.notes === 'string' && raw.notes.trim() ? raw.notes.trim() : null,
             sortOrder++,
           ]
@@ -980,7 +1001,9 @@ fitnessRouter.patch('/workouts/:id', async (req, res) => {
 
     const exRes = await client.query(
       `
-      SELECT id, workout_id, exercise_name, sets::int, reps::int, weight_kg::float8, notes, sort_order::int
+      SELECT
+        id, workout_id, exercise_name, sets::int, reps::int,
+        weight_kg::float8, calories_burned::int, notes, sort_order::int
       FROM workout_exercises
       WHERE workout_id = $1
       ORDER BY sort_order ASC, id ASC

@@ -9,6 +9,7 @@ export interface FitnessGoals {
   fat_g: number;
   weekly_workouts: number;
   add_burned_to_budget: boolean;
+  body_weight_kg: number;
 }
 
 export interface MealItem {
@@ -44,6 +45,7 @@ export interface WorkoutExercise {
   sets: number;
   reps: number;
   weight_kg: number;
+  calories_burned?: number;
   notes?: string | null;
 }
 
@@ -56,6 +58,7 @@ export interface WorkoutLogItem {
   calories_burned: number;
   completed: boolean;
   notes: string | null;
+  times_done?: number;
   exercises: WorkoutExercise[];
 }
 

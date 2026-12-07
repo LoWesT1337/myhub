@@ -9,10 +9,12 @@ import {
   Database,
   Dumbbell,
   Edit3,
+  History,
   Plus,
   Settings,
   Trash2,
   Utensils,
+  Zap,
 } from 'lucide-react';
 import {
   copyMealsFromDate,
@@ -44,6 +46,7 @@ import { DailySummaryBar } from './components/DailySummaryBar';
 import { GoalsModal } from './components/GoalsModal';
 import { MealsLibraryView } from './components/MealsLibraryView';
 import { WorkoutModal } from './components/WorkoutModal';
+import { estimateExerciseCalories, sumExerciseCalories } from './exerciseCalories';
 
 interface FitnessPageProps {
   onSummaryUpdated?: () => void;
@@ -103,6 +106,8 @@ export function FitnessPage({ onSummaryUpdated }: FitnessPageProps) {
   const [addMealSlot, setAddMealSlot] = useState<MealSlot | null>(null);
   const [showWorkoutModal, setShowWorkoutModal] = useState(false);
   const [editingWorkout, setEditingWorkout] = useState<WorkoutLogItem | null>(null);
+  const [templateWorkout, setTemplateWorkout] = useState<WorkoutLogItem | null>(null);
+  const [quickLoggingId, setQuickLoggingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   const loadStaticData = useCallback(async () => {
@@ -314,6 +319,7 @@ export function FitnessPage({ onSummaryUpdated }: FitnessPageProps) {
                   type="button"
                   onClick={() => {
                     setEditingWorkout(null);
+                    setTemplateWorkout(null);
                     setShowWorkoutModal(true);
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
@@ -392,6 +398,7 @@ export function FitnessPage({ onSummaryUpdated }: FitnessPageProps) {
                       <button
                         type="button"
                         onClick={() => {
+                          setTemplateWorkout(null);
                           setEditingWorkout(inspectedWorkout);
                           setShowWorkoutModal(true);
                         }}
@@ -431,12 +438,23 @@ export function FitnessPage({ onSummaryUpdated }: FitnessPageProps) {
                             <th className="py-2 px-3 text-center">Sets</th>
                             <th className="py-2 px-3 text-center">Reps</th>
                             <th className="py-2 px-3 text-right">Weight</th>
-                            <th className="py-2 pl-3 text-right">Volume</th>
+                            <th className="py-2 px-3 text-right">Volume</th>
+                            <th className="py-2 pl-3 text-right">Est. Burn</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/5">
                           {inspectedWorkout.exercises.map((ex, idx) => {
                             const volume = ex.sets * ex.reps * ex.weight_kg;
+                            const exKcal =
+                              typeof ex.calories_burned === 'number' && ex.calories_burned > 0
+                                ? ex.calories_burned
+                                : estimateExerciseCalories({
+                                    exerciseName: ex.exercise_name,
+                                    sets: ex.sets,
+                                    reps: ex.reps,
+                                    weightKg: ex.weight_kg,
+                                    bodyWeightKg: goals.body_weight_kg,
+                                  }).totalKcal;
                             return (
                               <tr key={ex.id ?? idx} className="text-slate-200">
                                 <td className="py-2.5 pr-3 font-mono text-xs text-slate-500">
@@ -450,59 +468,200 @@ export function FitnessPage({ onSummaryUpdated }: FitnessPageProps) {
                                 <td className="py-2.5 px-3 text-right font-mono text-emerald-300">
                                   {ex.weight_kg > 0 ? `${ex.weight_kg} kg` : 'Bodyweight'}
                                 </td>
-                                <td className="py-2.5 pl-3 text-right font-mono text-slate-400">
+                                <td className="py-2.5 px-3 text-right font-mono text-slate-400">
                                   {volume > 0 ? `${Math.round(volume)} kg` : '—'}
+                                </td>
+                                <td className="py-2.5 pl-3 text-right font-mono text-amber-300 font-semibold">
+                                  {exKcal} kcal
                                 </td>
                               </tr>
                             );
                           })}
                         </tbody>
+                        <tfoot>
+                          <tr className="border-t border-white/15 text-xs font-bold text-slate-200">
+                            <td colSpan={2} className="pt-2.5 pr-3 text-slate-400 uppercase">
+                              Total
+                            </td>
+                            <td className="pt-2.5 px-3 text-center font-mono">
+                              {inspectedWorkout.exercises.reduce((acc, e) => acc + e.sets, 0)}
+                            </td>
+                            <td className="pt-2.5 px-3" />
+                            <td className="pt-2.5 px-3" />
+                            <td className="pt-2.5 px-3 text-right font-mono text-slate-300">
+                              {Math.round(
+                                inspectedWorkout.exercises.reduce(
+                                  (acc, e) => acc + e.sets * e.reps * e.weight_kg,
+                                  0
+                                )
+                              )}{' '}
+                              kg
+                            </td>
+                            <td className="pt-2.5 pl-3 text-right font-mono text-amber-300">
+                              {inspectedWorkout.calories_burned} kcal
+                            </td>
+                          </tr>
+                        </tfoot>
                       </table>
                     </div>
                   )}
                 </div>
-              ) : dayDetail.workouts.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-400">
-                  No workouts logged on {selectedDate}. Click <strong>Log Workout</strong> to add
-                  a session and its exercises.
-                </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {dayDetail.workouts.map((w) => (
-                    <button
-                      key={w.id}
-                      type="button"
-                      onClick={() => setInspectedWorkoutId(w.id)}
-                      className="text-left rounded-xl border border-white/10 bg-slate-950/60 p-3.5 hover:border-emerald-400/50 hover:bg-slate-900 transition-all space-y-2"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-300">
-                          {w.category}
-                        </span>
-                        <span
-                          className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
-                            w.completed ? 'text-emerald-300' : 'text-amber-300'
-                          }`}
+                <div className="space-y-4">
+                  {dayDetail.workouts.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-slate-800 p-5 text-center text-xs text-slate-400">
+                      No workouts logged on {selectedDate}. Click <strong>Log Workout</strong> or
+                      reuse one of your past workouts below.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {dayDetail.workouts.map((w) => (
+                        <button
+                          key={w.id}
+                          type="button"
+                          onClick={() => setInspectedWorkoutId(w.id)}
+                          className="text-left rounded-xl border border-white/10 bg-slate-950/60 p-3.5 hover:border-emerald-400/50 hover:bg-slate-900 transition-all space-y-2"
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          {w.completed ? 'Done' : 'Planned'}
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-300">
+                              {w.category}
+                            </span>
+                            <span
+                              className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                                w.completed ? 'text-emerald-300' : 'text-amber-300'
+                              }`}
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              {w.completed ? 'Done' : 'Planned'}
+                            </span>
+                          </div>
+                          <div className="text-sm font-bold text-white">{w.title}</div>
+                          <div className="flex items-center justify-between text-xs text-slate-400 font-mono">
+                            <span>
+                              {w.exercises.length}{' '}
+                              {w.exercises.length === 1 ? 'exercise' : 'exercises'}
+                            </span>
+                            <span>
+                              {w.duration_minutes} min • {w.calories_burned} kcal
+                            </span>
+                          </div>
+                          <div className="text-[11px] font-semibold text-indigo-300">
+                            Click to view sets, reps & kcal →
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Deduplicated Past Workouts Quick-Reuse Strip */}
+                  {recentWorkouts.length > 0 && (
+                    <div className="border-t border-white/10 pt-4 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                          <History className="h-3.5 w-3.5 text-indigo-400" />
+                          Reuse Past Workouts ({recentWorkouts.length})
+                        </h3>
+                        <span className="text-[11px] text-slate-500">
+                          Latest sets & weights saved
                         </span>
                       </div>
-                      <div className="text-sm font-bold text-white">{w.title}</div>
-                      <div className="flex items-center justify-between text-xs text-slate-400 font-mono">
-                        <span>
-                          {w.exercises.length}{' '}
-                          {w.exercises.length === 1 ? 'exercise' : 'exercises'}
-                        </span>
-                        <span>
-                          {w.duration_minutes} min • {w.calories_burned} kcal
-                        </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto pr-1">
+                        {recentWorkouts.map((rw) => {
+                          const normalizedExercises = rw.exercises.map((ex) => {
+                            const kcal =
+                              typeof ex.calories_burned === 'number' && ex.calories_burned > 0
+                                ? ex.calories_burned
+                                : estimateExerciseCalories({
+                                    exerciseName: ex.exercise_name,
+                                    sets: ex.sets,
+                                    reps: ex.reps,
+                                    weightKg: ex.weight_kg,
+                                    bodyWeightKg: goals.body_weight_kg,
+                                  }).totalKcal;
+                            return { ...ex, calories_burned: kcal };
+                          });
+                          const effectiveBurn =
+                            rw.calories_burned > 0
+                              ? rw.calories_burned
+                              : sumExerciseCalories(normalizedExercises);
+
+                          return (
+                            <div
+                              key={rw.id}
+                              className="rounded-xl border border-white/10 bg-slate-950/50 p-3 flex flex-col justify-between gap-2.5"
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs sm:text-sm font-bold text-white truncate">
+                                    {rw.title}
+                                  </span>
+                                  {rw.times_done && rw.times_done > 1 && (
+                                    <span className="shrink-0 rounded bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-200">
+                                      {rw.times_done}×
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-400 font-mono">
+                                  <span className="capitalize">{rw.category}</span>
+                                  <span>• {rw.exercises.length} ex</span>
+                                  <span className="text-amber-300">• {effectiveBurn} kcal</span>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={quickLoggingId === rw.id}
+                                  onClick={async () => {
+                                    setQuickLoggingId(rw.id);
+                                    try {
+                                      const created = await createWorkout({
+                                        log_date: selectedDate,
+                                        title: rw.title,
+                                        category: rw.category,
+                                        duration_minutes: rw.duration_minutes,
+                                        calories_burned: effectiveBurn,
+                                        completed: true,
+                                        notes: rw.notes,
+                                        exercises: normalizedExercises.map((e) => ({
+                                          exercise_name: e.exercise_name,
+                                          sets: e.sets,
+                                          reps: e.reps,
+                                          weight_kg: e.weight_kg,
+                                          calories_burned: e.calories_burned,
+                                          notes: e.notes ?? null,
+                                        })),
+                                      });
+                                      setInspectedWorkoutId(created.id);
+                                      await refreshAll();
+                                    } finally {
+                                      setQuickLoggingId(null);
+                                    }
+                                  }}
+                                  className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-600/20 border border-emerald-500/35 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-600/35 disabled:opacity-50"
+                                >
+                                  <Zap className="h-3 w-3" />
+                                  {quickLoggingId === rw.id ? 'Logging...' : 'Quick Log'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingWorkout(null);
+                                    setTemplateWorkout(rw);
+                                    setShowWorkoutModal(true);
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/80 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-700"
+                                >
+                                  <Edit3 className="h-3 w-3" />
+                                  Load & Edit
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                      <div className="text-[11px] font-semibold text-indigo-300">
-                        Click to view sets & reps →
-                      </div>
-                    </button>
-                  ))}
+                    </div>
+                  )}
                 </div>
               )}
             </section>
@@ -649,11 +808,14 @@ export function FitnessPage({ onSummaryUpdated }: FitnessPageProps) {
       {showWorkoutModal && (
         <WorkoutModal
           date={selectedDate}
+          bodyWeightKg={goals.body_weight_kg}
           initialWorkout={editingWorkout}
+          templateWorkout={templateWorkout}
           recentWorkouts={recentWorkouts}
           onClose={() => {
             setShowWorkoutModal(false);
             setEditingWorkout(null);
+            setTemplateWorkout(null);
           }}
           onSave={async (payload) => {
             if (editingWorkout) {

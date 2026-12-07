@@ -44,8 +44,12 @@ export async function runMigrations(): Promise<void> {
       fat_g INTEGER NOT NULL DEFAULT 70,
       weekly_workouts INTEGER NOT NULL DEFAULT 4,
       add_burned_to_budget BOOLEAN NOT NULL DEFAULT FALSE,
+      body_weight_kg NUMERIC(5,1) NOT NULL DEFAULT 80.0,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    ALTER TABLE fitness_goals
+      ADD COLUMN IF NOT EXISTS body_weight_kg NUMERIC(5,1) NOT NULL DEFAULT 80.0;
 
     INSERT INTO fitness_goals (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
@@ -96,9 +100,13 @@ export async function runMigrations(): Promise<void> {
       sets INTEGER NOT NULL DEFAULT 3,
       reps INTEGER NOT NULL DEFAULT 10,
       weight_kg NUMERIC(6,2) NOT NULL DEFAULT 0,
+      calories_burned INTEGER NOT NULL DEFAULT 0,
       notes TEXT,
       sort_order INTEGER NOT NULL DEFAULT 0
     );
+
+    ALTER TABLE workout_exercises
+      ADD COLUMN IF NOT EXISTS calories_burned INTEGER NOT NULL DEFAULT 0;
 
     CREATE INDEX IF NOT EXISTS idx_meal_logs_date ON meal_logs(log_date);
     CREATE INDEX IF NOT EXISTS idx_workout_logs_date ON workout_logs(log_date);
