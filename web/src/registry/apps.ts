@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { CheckSquare, Crown, Dumbbell, FolderKanban, StickyNote } from 'lucide-react';
 
-export type HubTabId = 'home' | 'association-solitaire' | 'fitness';
+export type HubTabId = 'home' | 'association-solitaire' | 'fitness' | 'projects';
 
 export interface HubAppDefinition {
   id: string;
@@ -46,14 +46,16 @@ export const HUB_APPS: HubAppDefinition[] = [
     accentColor: 'from-emerald-500/20 to-cyan-500/20 border-emerald-500/30',
   },
   {
-    id: 'planned-projects',
-    name: 'Planned Projects & Kanban',
+    id: 'projects',
+    tabId: 'projects',
+    name: 'Projects',
     tagline: 'Projects, tasks, subtasks & Kanban board',
-    description: 'Organize personal projects with nested tasks, subtasks, and a visual Kanban workflow.',
-    status: 'planned',
-    category: 'Planning (M7)',
+    description:
+      'Plan personal projects with drag-and-drop Kanban columns (Backlog, To Do, In Progress, Review, Done), list view, and nested subtask checklists.',
+    status: 'active',
+    category: 'Planning',
     icon: FolderKanban,
-    accentColor: 'from-slate-800/60 to-slate-900/60 border-white/10',
+    accentColor: 'from-violet-500/20 to-fuchsia-500/20 border-violet-500/30',
   },
   {
     id: 'general-notes',

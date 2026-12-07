@@ -11,8 +11,9 @@ A personal, modular dark-mode web application hub hosted via Docker Compose and 
 ## Navigation & Use Cases
 
 1. **Association Solitaire** — Word-category solitaire puzzle game inspired by *Solitaire Associations: Words*, featuring 18 curated Easy/Medium/Hard/Mega puzzles (up to 70-card boards), Classic Move-Limit & Relaxed modes, Undo, Hints, and PostgreSQL run/stats persistence.
-2. **Fitness & Meals** — Metric workout & calorie tracker with full P/C/F macros, 30 Austrian starter meals, interactive monthly calendar, workout exercise breakdowns (sets, reps, `kg`), and a daily budget toggle in settings.
-3. **Home** — Personal hub landing page with live stats and upcoming use-case slots.
+2. **Fitness & Meals** — Metric workout & calorie tracker with full P/C/F macros, 30 Austrian starter meals, interactive monthly calendar, workout exercise breakdowns (sets, reps, `kg`), per-exercise calorie estimation, and reusable past workouts.
+3. **Projects** — Personal project planner with tasks, nested subtask checklists, List view, and a 5-column drag-and-drop Kanban board (`Backlog`, `To Do`, `In Progress`, `Review`, `Done`).
+4. **Home** — Personal hub landing page with live stats and upcoming use-case slots.
 
 ## Running Locally with Docker
 

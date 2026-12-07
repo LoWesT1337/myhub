@@ -7,10 +7,12 @@ import {
   type SolitaireStatsResponse,
 } from './api/client';
 import { fetchTodayFitnessSummary, type TodayFitnessSummary } from './api/fitness';
+import { fetchProjectsSummary, type ProjectsSummary } from './api/projects';
 import { Layout } from './components/Layout';
 import { LoginScreen } from './components/LoginScreen';
 import { HomePage } from './pages/HomePage';
 import { FitnessPage } from './pages/fitness/FitnessPage';
+import { ProjectsPage } from './pages/projects/ProjectsPage';
 import { AssociationSolitairePage } from './pages/solitaire/AssociationSolitairePage';
 import type { HubTabId } from './registry/apps';
 
@@ -28,6 +30,7 @@ export function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [stats, setStats] = useState<SolitaireStatsResponse | null>(null);
   const [fitnessSummary, setFitnessSummary] = useState<TodayFitnessSummary | null>(null);
+  const [projectsSummary, setProjectsSummary] = useState<ProjectsSummary | null>(null);
 
   const checkAuth = useCallback(async () => {
     try {
@@ -45,12 +48,14 @@ export function App() {
     try {
       const h = await fetchHealth();
       setHealth(h);
-      const [s, f] = await Promise.all([
+      const [s, f, p] = await Promise.all([
         fetchSolitaireStats(),
         fetchTodayFitnessSummary(getTodayIso()),
+        fetchProjectsSummary(),
       ]);
       setStats(s);
       setFitnessSummary(f);
+      setProjectsSummary(p);
     } catch {
       await checkAuth();
     }
@@ -100,10 +105,13 @@ export function App() {
           onNavigate={setActiveTab}
           stats={stats}
           fitnessSummary={fitnessSummary}
+          projectsSummary={projectsSummary}
           health={health}
         />
       ) : activeTab === 'fitness' ? (
         <FitnessPage onSummaryUpdated={refreshHubData} />
+      ) : activeTab === 'projects' ? (
+        <ProjectsPage onSummaryUpdated={refreshHubData} />
       ) : (
         <AssociationSolitairePage onStatsUpdated={refreshHubData} />
       )}

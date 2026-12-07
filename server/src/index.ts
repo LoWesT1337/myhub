@@ -8,6 +8,7 @@ import { authRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
 import { solitaireRouter } from './routes/solitaire.js';
 import { fitnessRouter } from './routes/fitness.js';
+import { projectsRouter } from './routes/projects.js';
 
 const PORT = Number(process.env.PORT || 4000);
 
@@ -27,6 +28,7 @@ async function bootstrap() {
   app.use('/api/auth', authRouter);
   app.use('/api/solitaire', requireAuth, solitaireRouter);
   app.use('/api/fitness', requireAuth, fitnessRouter);
+  app.use('/api/projects', requireAuth, projectsRouter);
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`My Hub API listening on port ${PORT}`);

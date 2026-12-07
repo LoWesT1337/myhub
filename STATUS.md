@@ -14,7 +14,7 @@
 | M5: Bigger Association Solitaire Puzzles | Larger boards and puzzle packs with more cards per category and more categories per puzzle | Done |
 | M6: Workouts & Calorie Tracking | New page with workout logging, calorie tracking, calendar view, and PostgreSQL meals database | Done |
 | M10: Internet Access (High Priority) | Built-in auth/password gate, port 8081 isolation, `me.feurstein.app` proxy & Cloudflare Tunnel deployment setup | Done |
-| M7: Planned Projects & Kanban | New page for projects, tasks, subtasks, and a Kanban board backed by PostgreSQL | Planned |
+| M7: Planned Projects & Kanban | New page for projects, tasks, subtasks, and a Kanban board backed by PostgreSQL | Done |
 | M8: General Notes | New page for personal markdown/general notes persisted in PostgreSQL | Planned |
 | M9: Simple Todo List | New page for a lightweight personal todo checklist persisted in PostgreSQL | Planned |
 
@@ -30,3 +30,4 @@
 - **2026-12-07 (M6):** Built **Fitness & Meals** page, PostgreSQL schema (`fitness_goals`, `meals`, `meal_logs`, `workout_logs`, `workout_exercises`), 30 seeded Austrian starter meals in metric units, full P/C/F macro tracking, interactive monthly calendar, workout exercise drill-down (sets, reps, kg), and budget toggle in settings.
 - **2026-12-07 (M10):** Implemented built-in `scrypt` password authentication with signed `HttpOnly` sessions and login rate limiting, switched Compose project isolation (`name: myhub`) and default port to `8081`, added Cloudflare Tunnel proxy headers + `DEPLOYMENT.md` for `me.feurstein.app`, and verified unauthenticated `401` protection + login flow.
 - **2026-12-07 (M6 Enhancement):** Added built-in exercise catalog & smart per-exercise calorie estimation (sets × reps × weight kg + body weight), auto-summing into total workout calories (with manual override), per-exercise `calories_burned` & `body_weight_kg` DB columns, and deduplicated Past Workouts reuse with 1-click **Quick Log** and **Load & Edit**.
+- **2026-12-07 (M7):** Built **Projects** page with PostgreSQL schema (`projects`, `project_tasks`, `project_subtasks`), protected `/api/projects/*` CRUD endpoints, 5-column drag-and-drop Kanban board (`Backlog`, `To Do`, `In Progress`, `Review`, `Done`), List view, task detail modal with live subtask checklists, Home summary integration, and Vitest unit tests.

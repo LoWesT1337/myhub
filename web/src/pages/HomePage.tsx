@@ -1,16 +1,24 @@
-import { ArrowRight, Clock, Dumbbell, Flame, Layers, Sparkles, Trophy } from 'lucide-react';
+import { ArrowRight, Clock, Dumbbell, Flame, FolderKanban, Sparkles, Trophy } from 'lucide-react';
 import { HUB_APPS, type HubTabId } from '../registry/apps';
 import type { HealthResponse, SolitaireStatsResponse } from '../api/client';
 import type { TodayFitnessSummary } from '../api/fitness';
+import type { ProjectsSummary } from '../api/projects';
 
 interface HomePageProps {
   onNavigate: (tab: HubTabId) => void;
   stats: SolitaireStatsResponse | null;
   fitnessSummary: TodayFitnessSummary | null;
+  projectsSummary: ProjectsSummary | null;
   health: HealthResponse | null;
 }
 
-export function HomePage({ onNavigate, stats, fitnessSummary, health }: HomePageProps) {
+export function HomePage({
+  onNavigate,
+  stats,
+  fitnessSummary,
+  projectsSummary,
+  health,
+}: HomePageProps) {
   const activeApps = HUB_APPS.filter((a) => a.status === 'active');
   const plannedApps = HUB_APPS.filter((a) => a.status === 'planned');
 
@@ -45,6 +53,14 @@ export function HomePage({ onNavigate, stats, fitnessSummary, health }: HomePage
               className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-5 py-2.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-500/25 transition-all"
             >
               Open Fitness & Meals
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('projects')}
+              className="inline-flex items-center gap-2 rounded-xl border border-violet-500/35 bg-violet-500/15 px-5 py-2.5 text-sm font-semibold text-violet-200 hover:bg-violet-500/25 transition-all"
+            >
+              Open Projects
               <ArrowRight className="h-4 w-4" />
             </button>
             <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-4 py-2.5 text-xs font-medium text-slate-300">
@@ -97,10 +113,14 @@ export function HomePage({ onNavigate, stats, fitnessSummary, health }: HomePage
 
         <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Active Modules</span>
-            <Layers className="h-4 w-4 text-indigo-400" />
+            <span>Open Project Tasks</span>
+            <FolderKanban className="h-4 w-4 text-violet-400" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-white">{activeApps.length}</div>
+          <div className="mt-2 font-mono text-2xl font-bold text-white">
+            {projectsSummary
+              ? `${projectsSummary.open_tasks} (${projectsSummary.active_projects} active)`
+              : '—'}
+          </div>
         </div>
       </section>
 
