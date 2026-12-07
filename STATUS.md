@@ -12,7 +12,7 @@
 | M3: Frontend & Association Solitaire | Sleek dark-mode My Hub shell, Home landing page, full Association Solitaire game (Undo, Hint, Classic/Relaxed) | Done |
 | M4: Verification & Release | Docker Compose build/boot, DB & API checks, engine unit tests, live verification | Done |
 | M5: Bigger Association Solitaire Puzzles | Larger boards and puzzle packs with more cards per category and more categories per puzzle | Done |
-| M6: Workouts & Calorie Tracking | New page with workout logging, calorie tracking, calendar view, and PostgreSQL meals database | In Progress |
+| M6: Workouts & Calorie Tracking | New page with workout logging, calorie tracking, calendar view, and PostgreSQL meals database | Done |
 | M7: Planned Projects & Kanban | New page for projects, tasks, subtasks, and a Kanban board backed by PostgreSQL | Planned |
 | M8: General Notes | New page for personal markdown/general notes persisted in PostgreSQL | Planned |
 | M9: Simple Todo List | New page for a lightweight personal todo checklist persisted in PostgreSQL | Planned |
