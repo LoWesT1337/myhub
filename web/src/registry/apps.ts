@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { CheckSquare, Crown, Dumbbell, FolderKanban, StickyNote } from 'lucide-react';
 
-export type HubTabId = 'home' | 'association-solitaire' | 'fitness' | 'projects';
+export type HubTabId = 'home' | 'association-solitaire' | 'fitness' | 'projects' | 'notes' | 'todo';
 
 export interface HubAppDefinition {
   id: string;
@@ -18,7 +18,6 @@ export interface HubAppDefinition {
 /**
  * Central registry for My Hub use cases.
  * Active apps render as navigation tabs (in order) and launch cards on Home.
- * Planned apps appear on the Home landing page as upcoming workspace slots.
  */
 export const HUB_APPS: HubAppDefinition[] = [
   {
@@ -39,7 +38,7 @@ export const HUB_APPS: HubAppDefinition[] = [
     name: 'Fitness & Meals',
     tagline: 'Workouts, macros & Austrian meals DB',
     description:
-      'Interactive monthly calendar for tracking daily calories, full macros (P/C/F), Austrian starter meals, and detailed workout exercises in metric units.',
+      'Interactive monthly calendar for tracking daily calories, full macros (P/C/F), Austrian starter meals, exercise burn estimates, and reusable workouts.',
     status: 'active',
     category: 'Health & Training',
     icon: Dumbbell,
@@ -51,31 +50,35 @@ export const HUB_APPS: HubAppDefinition[] = [
     name: 'Projects',
     tagline: 'Projects, tasks, subtasks & Kanban board',
     description:
-      'Plan personal projects with drag-and-drop Kanban columns (Backlog, To Do, In Progress, Review, Done), list view, and nested subtask checklists.',
+      'Plan personal projects with a 5-column drag-and-drop Kanban board (Backlog, To Do, In Progress, Review, Done), list view, and nested subtasks.',
     status: 'active',
     category: 'Planning',
     icon: FolderKanban,
     accentColor: 'from-violet-500/20 to-fuchsia-500/20 border-violet-500/30',
   },
   {
-    id: 'general-notes',
-    name: 'General Notes',
-    tagline: 'Personal notes synced to PostgreSQL',
-    description: 'Clean searchable workspace for general notes, ideas, and quick reference.',
-    status: 'planned',
-    category: 'Knowledge (M8)',
+    id: 'notes',
+    tabId: 'notes',
+    name: 'Notes',
+    tagline: 'General markdown notes & snippets',
+    description:
+      'Split-pane personal notes studio with categories, tags, pinning, archiving, live markdown preview, and PostgreSQL persistence.',
+    status: 'active',
+    category: 'Knowledge',
     icon: StickyNote,
-    accentColor: 'from-slate-800/60 to-slate-900/60 border-white/10',
+    accentColor: 'from-sky-500/20 to-indigo-500/20 border-sky-500/30',
   },
   {
-    id: 'todo-list',
-    name: 'Simple Todo List',
-    tagline: 'Lightweight daily checklist',
-    description: 'Fast personal todo list for everyday errands and quick action items.',
-    status: 'planned',
-    category: 'Productivity (M9)',
+    id: 'todo',
+    tabId: 'todo',
+    name: 'Todo',
+    tagline: 'Fast personal daily checklist',
+    description:
+      'Lightweight todo checklist with quick add, due dates, priority badges, overdue alerts, and 1-click completion.',
+    status: 'active',
+    category: 'Productivity',
     icon: CheckSquare,
-    accentColor: 'from-slate-800/60 to-slate-900/60 border-white/10',
+    accentColor: 'from-rose-500/20 to-amber-500/20 border-rose-500/30',
   },
 ];
 

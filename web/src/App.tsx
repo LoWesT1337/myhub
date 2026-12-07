@@ -7,13 +7,17 @@ import {
   type SolitaireStatsResponse,
 } from './api/client';
 import { fetchTodayFitnessSummary, type TodayFitnessSummary } from './api/fitness';
+import { fetchNotesSummary, type NotesSummary } from './api/notes';
 import { fetchProjectsSummary, type ProjectsSummary } from './api/projects';
+import { fetchTodosSummary, type TodosSummary } from './api/todos';
 import { Layout } from './components/Layout';
 import { LoginScreen } from './components/LoginScreen';
 import { HomePage } from './pages/HomePage';
 import { FitnessPage } from './pages/fitness/FitnessPage';
+import { NotesPage } from './pages/notes/NotesPage';
 import { ProjectsPage } from './pages/projects/ProjectsPage';
 import { AssociationSolitairePage } from './pages/solitaire/AssociationSolitairePage';
+import { TodoPage } from './pages/todos/TodoPage';
 import type { HubTabId } from './registry/apps';
 
 function getTodayIso(): string {
@@ -31,6 +35,8 @@ export function App() {
   const [stats, setStats] = useState<SolitaireStatsResponse | null>(null);
   const [fitnessSummary, setFitnessSummary] = useState<TodayFitnessSummary | null>(null);
   const [projectsSummary, setProjectsSummary] = useState<ProjectsSummary | null>(null);
+  const [notesSummary, setNotesSummary] = useState<NotesSummary | null>(null);
+  const [todosSummary, setTodosSummary] = useState<TodosSummary | null>(null);
 
   const checkAuth = useCallback(async () => {
     try {
@@ -48,14 +54,19 @@ export function App() {
     try {
       const h = await fetchHealth();
       setHealth(h);
-      const [s, f, p] = await Promise.all([
+      const today = getTodayIso();
+      const [s, f, p, n, t] = await Promise.all([
         fetchSolitaireStats(),
-        fetchTodayFitnessSummary(getTodayIso()),
+        fetchTodayFitnessSummary(today),
         fetchProjectsSummary(),
+        fetchNotesSummary(),
+        fetchTodosSummary(today),
       ]);
       setStats(s);
       setFitnessSummary(f);
       setProjectsSummary(p);
+      setNotesSummary(n);
+      setTodosSummary(t);
     } catch {
       await checkAuth();
     }
@@ -106,12 +117,18 @@ export function App() {
           stats={stats}
           fitnessSummary={fitnessSummary}
           projectsSummary={projectsSummary}
+          notesSummary={notesSummary}
+          todosSummary={todosSummary}
           health={health}
         />
       ) : activeTab === 'fitness' ? (
         <FitnessPage onSummaryUpdated={refreshHubData} />
       ) : activeTab === 'projects' ? (
         <ProjectsPage onSummaryUpdated={refreshHubData} />
+      ) : activeTab === 'notes' ? (
+        <NotesPage onSummaryUpdated={refreshHubData} />
+      ) : activeTab === 'todo' ? (
+        <TodoPage onSummaryUpdated={refreshHubData} />
       ) : (
         <AssociationSolitairePage onStatsUpdated={refreshHubData} />
       )}

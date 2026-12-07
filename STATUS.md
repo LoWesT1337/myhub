@@ -1,7 +1,7 @@
 # My Hub — Project Status
 
 **Repository:** https://github.com/LoWesT1337/myhub  
-**Last Updated:** 2026-12-06
+**Last Updated:** 2026-12-07
 
 ## Milestone Tracker
 
@@ -15,8 +15,8 @@
 | M6: Workouts & Calorie Tracking | New page with workout logging, calorie tracking, calendar view, and PostgreSQL meals database | Done |
 | M10: Internet Access (High Priority) | Built-in auth/password gate, port 8081 isolation, `me.feurstein.app` proxy & Cloudflare Tunnel deployment setup | Done |
 | M7: Planned Projects & Kanban | New page for projects, tasks, subtasks, and a Kanban board backed by PostgreSQL | Done |
-| M8: General Notes | New page for personal markdown/general notes persisted in PostgreSQL | Planned |
-| M9: Simple Todo List | New page for a lightweight personal todo checklist persisted in PostgreSQL | Planned |
+| M8: General Notes | New page for personal markdown/general notes persisted in PostgreSQL | Done |
+| M9: Simple Todo List | New page for a lightweight personal todo checklist persisted in PostgreSQL | Done |
 
 ## Changelog
 
@@ -31,3 +31,4 @@
 - **2026-12-07 (M10):** Implemented built-in `scrypt` password authentication with signed `HttpOnly` sessions and login rate limiting, switched Compose project isolation (`name: myhub`) and default port to `8081`, added Cloudflare Tunnel proxy headers + `DEPLOYMENT.md` for `me.feurstein.app`, and verified unauthenticated `401` protection + login flow.
 - **2026-12-07 (M6 Enhancement):** Added built-in exercise catalog & smart per-exercise calorie estimation (sets × reps × weight kg + body weight), auto-summing into total workout calories (with manual override), per-exercise `calories_burned` & `body_weight_kg` DB columns, and deduplicated Past Workouts reuse with 1-click **Quick Log** and **Load & Edit**.
 - **2026-12-07 (M7):** Built **Projects** page with PostgreSQL schema (`projects`, `project_tasks`, `project_subtasks`), protected `/api/projects/*` CRUD endpoints, 5-column drag-and-drop Kanban board (`Backlog`, `To Do`, `In Progress`, `Review`, `Done`), List view, task detail modal with live subtask checklists, Home summary integration, and Vitest unit tests.
+- **2026-12-07 (M8 & M9):** Built **Notes** (split-pane markdown studio with categories, tags, pinning, archiving, live preview, and debounced auto-save) and **Todo** (fast quick-add checklist with priorities, due dates, Today/Overdue filters, inline editing, and Clear Completed), both backed by PostgreSQL (`notes`, `todos`) and protected by M10 auth.

@@ -1,14 +1,28 @@
-import { ArrowRight, Clock, Dumbbell, Flame, FolderKanban, Sparkles, Trophy } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckSquare,
+  Clock,
+  Dumbbell,
+  Flame,
+  FolderKanban,
+  Sparkles,
+  StickyNote,
+  Trophy,
+} from 'lucide-react';
 import { HUB_APPS, type HubTabId } from '../registry/apps';
 import type { HealthResponse, SolitaireStatsResponse } from '../api/client';
 import type { TodayFitnessSummary } from '../api/fitness';
+import type { NotesSummary } from '../api/notes';
 import type { ProjectsSummary } from '../api/projects';
+import type { TodosSummary } from '../api/todos';
 
 interface HomePageProps {
   onNavigate: (tab: HubTabId) => void;
   stats: SolitaireStatsResponse | null;
   fitnessSummary: TodayFitnessSummary | null;
   projectsSummary: ProjectsSummary | null;
+  notesSummary: NotesSummary | null;
+  todosSummary: TodosSummary | null;
   health: HealthResponse | null;
 }
 
@@ -17,16 +31,17 @@ export function HomePage({
   stats,
   fitnessSummary,
   projectsSummary,
+  notesSummary,
+  todosSummary,
   health,
 }: HomePageProps) {
   const activeApps = HUB_APPS.filter((a) => a.status === 'active');
-  const plannedApps = HUB_APPS.filter((a) => a.status === 'planned');
 
   return (
     <div className="space-y-8">
       {/* Hero Banner */}
       <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/90 via-[#10172a] to-slate-950 p-6 sm:p-10 shadow-2xl">
-        <div className="relative z-10 max-w-2xl space-y-4">
+        <div className="relative z-10 max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-200">
             <Sparkles className="h-3.5 w-3.5 text-amber-400" />
             Personal Docker-Hosted Hub
@@ -35,35 +50,35 @@ export function HomePage({
             Welcome back to <span className="text-indigo-400">My Hub</span>
           </h1>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Your modular self-hosted workspace for games, tools, and personal utilities — running
-            cleanly in Docker with PostgreSQL persistence.
+            Your modular self-hosted workspace for puzzles, fitness, projects, notes, and daily
+            todos — running cleanly in Docker with PostgreSQL persistence.
           </p>
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => onNavigate('association-solitaire')}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-all"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-all"
             >
-              Play Association Solitaire
+              Association Solitaire
               <ArrowRight className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => onNavigate('fitness')}
-              className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-5 py-2.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-500/25 transition-all"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-4 py-2.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-500/25 transition-all"
             >
-              Open Fitness & Meals
+              Fitness & Meals
               <ArrowRight className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => onNavigate('projects')}
-              className="inline-flex items-center gap-2 rounded-xl border border-violet-500/35 bg-violet-500/15 px-5 py-2.5 text-sm font-semibold text-violet-200 hover:bg-violet-500/25 transition-all"
+              className="inline-flex items-center gap-2 rounded-xl border border-violet-500/35 bg-violet-500/15 px-4 py-2.5 text-sm font-semibold text-violet-200 hover:bg-violet-500/25 transition-all"
             >
-              Open Projects
+              Projects
               <ArrowRight className="h-4 w-4" />
             </button>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-4 py-2.5 text-xs font-medium text-slate-300">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3.5 py-2.5 text-xs font-medium text-slate-300">
               <span
                 className={`h-2 w-2 rounded-full ${
                   health?.database === 'connected' ? 'bg-emerald-400' : 'bg-amber-400'
@@ -76,25 +91,25 @@ export function HomePage({
       </section>
 
       {/* Personal Stats Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span>Puzzles Solved</span>
             <Trophy className="h-4 w-4 text-amber-400" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-white">
+          <div className="mt-2 font-mono text-xl font-bold text-white">
             {stats ? `${stats.summary.puzzles_solved}/${stats.summary.total_puzzles}` : '—'}
           </div>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Today&apos;s Calories</span>
+            <span>Today&apos;s kcal</span>
             <Flame className="h-4 w-4 text-orange-400" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-white">
+          <div className="mt-2 font-mono text-xl font-bold text-white">
             {fitnessSummary
-              ? `${fitnessSummary.today.calories_in} / ${fitnessSummary.goals.daily_calories}`
+              ? `${fitnessSummary.today.calories_in}/${fitnessSummary.goals.daily_calories}`
               : '—'}
           </div>
         </div>
@@ -104,7 +119,7 @@ export function HomePage({
             <span>Weekly Workouts</span>
             <Dumbbell className="h-4 w-4 text-emerald-400" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-white">
+          <div className="mt-2 font-mono text-xl font-bold text-white">
             {fitnessSummary
               ? `${fitnessSummary.weekly_completed_workouts}/${fitnessSummary.goals.weekly_workouts}`
               : '—'}
@@ -113,22 +128,40 @@ export function HomePage({
 
         <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Open Project Tasks</span>
+            <span>Project Tasks</span>
             <FolderKanban className="h-4 w-4 text-violet-400" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-white">
-            {projectsSummary
-              ? `${projectsSummary.open_tasks} (${projectsSummary.active_projects} active)`
-              : '—'}
+          <div className="mt-2 font-mono text-xl font-bold text-white">
+            {projectsSummary ? `${projectsSummary.open_tasks} open` : '—'}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
+          <div className="flex items-center justify-between text-xs text-slate-400">
+            <span>Notes</span>
+            <StickyNote className="h-4 w-4 text-sky-400" />
+          </div>
+          <div className="mt-2 font-mono text-xl font-bold text-white">
+            {notesSummary ? `${notesSummary.total_notes} saved` : '—'}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
+          <div className="flex items-center justify-between text-xs text-slate-400">
+            <span>Open Todos</span>
+            <CheckSquare className="h-4 w-4 text-rose-400" />
+          </div>
+          <div className="mt-2 font-mono text-xl font-bold text-white">
+            {todosSummary ? `${todosSummary.open_todos} left` : '—'}
           </div>
         </div>
       </section>
 
-      {/* Active Apps + Planned Expansion Slots */}
+      {/* Active Apps + Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section className="lg:col-span-2 space-y-4">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400">
-            Available Use Cases
+            Your Hub Modules ({activeApps.length})
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -160,34 +193,13 @@ export function HomePage({
                 </button>
               );
             })}
-
-            {plannedApps.map((app) => {
-              const Icon = app.icon;
-              return (
-                <div
-                  key={app.id}
-                  className={`rounded-2xl border bg-gradient-to-br p-5 opacity-75 ${app.accentColor}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950/60 border border-white/10">
-                      <Icon className="h-5 w-5 text-slate-400" />
-                    </div>
-                    <span className="rounded-full bg-slate-800 border border-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-slate-400">
-                      Future Slot
-                    </span>
-                  </div>
-                  <h3 className="mt-4 text-base font-bold text-slate-200">{app.name}</h3>
-                  <p className="mt-1 text-xs text-slate-400 leading-relaxed">{app.description}</p>
-                </div>
-              );
-            })}
           </div>
         </section>
 
-        {/* Recent Activity */}
+        {/* Recent Solitaire Activity */}
         <section className="space-y-4">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400">
-            Recent Activity
+            Recent Solitaire Activity
           </h2>
           <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 space-y-3">
             {!stats || stats.recent_runs.length === 0 ? (
