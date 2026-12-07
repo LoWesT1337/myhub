@@ -1,3 +1,5 @@
+name: myhub
+
 services:
   db:
     image: postgres:16-alpine
@@ -24,6 +26,8 @@ services:
     environment:
       PORT: 4000
       DATABASE_URL: ${DATABASE_URL:-postgresql://myhub:myhub_secret@db:5432/myhub}
+      MYHUB_PASSWORD: ${MYHUB_PASSWORD:-}
+      AUTH_SECRET: ${AUTH_SECRET:-}
     depends_on:
       db:
         condition: service_healthy
@@ -40,7 +44,7 @@ services:
     container_name: myhub-web
     restart: unless-stopped
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${WEB_PORT:-8081}:80"
     depends_on:
       api:
         condition: service_healthy

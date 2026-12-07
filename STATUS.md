@@ -13,6 +13,7 @@
 | M4: Verification & Release | Docker Compose build/boot, DB & API checks, engine unit tests, live verification | Done |
 | M5: Bigger Association Solitaire Puzzles | Larger boards and puzzle packs with more cards per category and more categories per puzzle | Done |
 | M6: Workouts & Calorie Tracking | New page with workout logging, calorie tracking, calendar view, and PostgreSQL meals database | Done |
+| M10: Internet Access (High Priority) | Built-in auth/password gate, port 8081 isolation, `me.feurstein.app` proxy & Cloudflare Tunnel deployment setup | Done |
 | M7: Planned Projects & Kanban | New page for projects, tasks, subtasks, and a Kanban board backed by PostgreSQL | Planned |
 | M8: General Notes | New page for personal markdown/general notes persisted in PostgreSQL | Planned |
 | M9: Simple Todo List | New page for a lightweight personal todo checklist persisted in PostgreSQL | Planned |
@@ -27,3 +28,4 @@
 - **2026-12-06 (Roadmap):** Added planned future milestones M5–M9 (bigger Association Solitaire puzzles, Workouts & Calorie Tracking, Planned Projects + Kanban, General Notes, and Simple Todo List).
 - **2026-12-06 (M5):** Added `mega` difficulty tier, updated DB constraint migration, added 6 larger Association Solitaire puzzles (6–10 categories, 5–6 words per category, up to 70 cards across 7 tableau columns and 5 foundation slots), updated engine dealing/UI filters, and added unit tests.
 - **2026-12-07 (M6):** Built **Fitness & Meals** page, PostgreSQL schema (`fitness_goals`, `meals`, `meal_logs`, `workout_logs`, `workout_exercises`), 30 seeded Austrian starter meals in metric units, full P/C/F macro tracking, interactive monthly calendar, workout exercise drill-down (sets, reps, kg), and budget toggle in settings.
+- **2026-12-07 (M10):** Implemented built-in `scrypt` password authentication with signed `HttpOnly` sessions and login rate limiting, switched Compose project isolation (`name: myhub`) and default port to `8081`, added Cloudflare Tunnel proxy headers + `DEPLOYMENT.md` for `me.feurstein.app`, and verified unauthenticated `401` protection + login flow.

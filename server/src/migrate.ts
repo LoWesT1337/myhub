@@ -103,5 +103,13 @@ export async function runMigrations(): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_meal_logs_date ON meal_logs(log_date);
     CREATE INDEX IF NOT EXISTS idx_workout_logs_date ON workout_logs(log_date);
     CREATE INDEX IF NOT EXISTS idx_workout_exercises_workout_id ON workout_exercises(workout_id);
+
+    -- M10: Built-in Authentication & Persistent Session Secret
+    CREATE TABLE IF NOT EXISTS hub_auth (
+      id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+      password_hash TEXT,
+      session_secret TEXT NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
   `);
 }

@@ -1,8 +1,10 @@
 import express from 'express';
 import cors from 'cors';
+import { ensureAuthInitialized, requireAuth } from './auth.js';
 import { waitForDatabase } from './db.js';
 import { runMigrations } from './migrate.js';
 import { seedPuzzles, seedStarterMeals } from './seed.js';
+import { authRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
 import { solitaireRouter } from './routes/solitaire.js';
 import { fitnessRouter } from './routes/fitness.js';
@@ -12,16 +14,19 @@ const PORT = Number(process.env.PORT || 4000);
 async function bootstrap() {
   await waitForDatabase();
   await runMigrations();
+  await ensureAuthInitialized();
   await seedPuzzles();
   await seedStarterMeals();
 
   const app = express();
+  app.set('trust proxy', 1);
   app.use(cors());
   app.use(express.json());
 
   app.use('/api', healthRouter);
-  app.use('/api/solitaire', solitaireRouter);
-  app.use('/api/fitness', fitnessRouter);
+  app.use('/api/auth', authRouter);
+  app.use('/api/solitaire', requireAuth, solitaireRouter);
+  app.use('/api/fitness', requireAuth, fitnessRouter);
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`My Hub API listening on port ${PORT}`);

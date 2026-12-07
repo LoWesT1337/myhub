@@ -1,17 +1,18 @@
 # My Hub
 
-A personal, modular dark-mode web application hub hosted via Docker Compose.
+A personal, modular dark-mode web application hub hosted via Docker Compose and secured with built-in password authentication.
 
 ## Architecture
 
-- **Frontend (`web/`):** React + Vite + TypeScript SPA served by Nginx on port `8080`
-- **Backend (`server/`):** Node.js + Express + TypeScript REST API on internal port `4000`
-- **Database (`db`):** PostgreSQL 16 with persistent Docker volume (`pgdata`)
+- **Frontend (`web/`):** React + Vite + TypeScript SPA served by Nginx on host port `8081` (configurable via `WEB_PORT`)
+- **Backend (`server/`):** Node.js + Express + TypeScript REST API on internal port `4000` with `scrypt` password auth, `HttpOnly` signed sessions, and login rate limiting
+- **Database (`db`):** PostgreSQL 16 with persistent Docker volume (`myhub_pgdata`)
 
 ## Navigation & Use Cases
 
-1. **Home** — Personal hub landing page with active apps, quick stats, and upcoming use-case slots.
-2. **Association Solitaire** — Word-category solitaire puzzle game inspired by *Solitaire Associations: Words*, featuring curated Easy/Medium/Hard puzzle packs, Classic Move-Limit & Relaxed modes, Undo, Hints, and PostgreSQL run/stats persistence.
+1. **Association Solitaire** — Word-category solitaire puzzle game inspired by *Solitaire Associations: Words*, featuring 18 curated Easy/Medium/Hard/Mega puzzles (up to 70-card boards), Classic Move-Limit & Relaxed modes, Undo, Hints, and PostgreSQL run/stats persistence.
+2. **Fitness & Meals** — Metric workout & calorie tracker with full P/C/F macros, 30 Austrian starter meals, interactive monthly calendar, workout exercise breakdowns (sets, reps, `kg`), and a daily budget toggle in settings.
+3. **Home** — Personal hub landing page with live stats and upcoming use-case slots.
 
 ## Running Locally with Docker
 
@@ -19,13 +20,11 @@ A personal, modular dark-mode web application hub hosted via Docker Compose.
 docker compose up --build -d
 ```
 
-Then open [http://localhost:8080](http://localhost:8080).
+Then open [http://localhost:8081](http://localhost:8081).
 
-To stop:
+## Deploying to `me.feurstein.app` (Cloudflare Tunnel)
 
-```bash
-docker compose down
-```
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for `.env` security setup and Cloudflare Tunnel configuration alongside existing host applications.
 
 ## Project Status
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { fetchAuthStatus, logoutSession, type AuthStatus } from './api/auth';
 import {
   fetchHealth,
   fetchSolitaireStats,
@@ -7,6 +8,7 @@ import {
 } from './api/client';
 import { fetchTodayFitnessSummary, type TodayFitnessSummary } from './api/fitness';
 import { Layout } from './components/Layout';
+import { LoginScreen } from './components/LoginScreen';
 import { HomePage } from './pages/HomePage';
 import { FitnessPage } from './pages/fitness/FitnessPage';
 import { AssociationSolitairePage } from './pages/solitaire/AssociationSolitairePage';
@@ -21,32 +23,78 @@ function getTodayIso(): string {
 }
 
 export function App() {
+  const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
   const [activeTab, setActiveTab] = useState<HubTabId>('home');
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [stats, setStats] = useState<SolitaireStatsResponse | null>(null);
   const [fitnessSummary, setFitnessSummary] = useState<TodayFitnessSummary | null>(null);
 
-  const refreshHubData = useCallback(async () => {
+  const checkAuth = useCallback(async () => {
     try {
-      const [h, s, f] = await Promise.all([
-        fetchHealth(),
-        fetchSolitaireStats(),
-        fetchTodayFitnessSummary(getTodayIso()),
-      ]);
-      setHealth(h);
-      setStats(s);
-      setFitnessSummary(f);
+      const status = await fetchAuthStatus();
+      setAuthStatus(status);
+      return status;
     } catch {
-      setHealth({ status: 'error', database: 'disconnected' });
+      const fallback = { authenticated: false, needsSetup: false, envManaged: false };
+      setAuthStatus(fallback);
+      return fallback;
     }
   }, []);
 
+  const refreshHubData = useCallback(async () => {
+    try {
+      const h = await fetchHealth();
+      setHealth(h);
+      const [s, f] = await Promise.all([
+        fetchSolitaireStats(),
+        fetchTodayFitnessSummary(getTodayIso()),
+      ]);
+      setStats(s);
+      setFitnessSummary(f);
+    } catch {
+      await checkAuth();
+    }
+  }, [checkAuth]);
+
   useEffect(() => {
-    refreshHubData();
-  }, [refreshHubData]);
+    checkAuth().then((status) => {
+      if (status.authenticated) {
+        refreshHubData();
+      }
+    });
+  }, [checkAuth, refreshHubData]);
+
+  if (!authStatus) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-slate-400">
+        Connecting to My Hub...
+      </div>
+    );
+  }
+
+  if (!authStatus.authenticated) {
+    return (
+      <LoginScreen
+        authStatus={authStatus}
+        onAuthenticated={(next) => {
+          setAuthStatus(next);
+          refreshHubData();
+        }}
+      />
+    );
+  }
 
   return (
-    <Layout activeTab={activeTab} onSelectTab={setActiveTab} health={health}>
+    <Layout
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      health={health}
+      envManagedAuth={authStatus.envManaged}
+      onLogout={async () => {
+        await logoutSession();
+        setAuthStatus({ ...authStatus, authenticated: false });
+      }}
+    >
       {activeTab === 'home' ? (
         <HomePage
           onNavigate={setActiveTab}
