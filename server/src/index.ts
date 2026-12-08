@@ -12,6 +12,8 @@ import { projectsRouter } from './routes/projects.js';
 import { notesRouter } from './routes/notes.js';
 import { todosRouter } from './routes/todos.js';
 import { dropRouter, startDropCleanupScheduler } from './routes/drop.js';
+import { videosRouter } from './routes/videos.js';
+import { initVideoVault } from './videoDownloader.js';
 
 const PORT = Number(process.env.PORT || 4000);
 
@@ -20,6 +22,7 @@ async function bootstrap() {
   await runMigrations();
   await ensureAuthInitialized();
   await startDropCleanupScheduler();
+  await initVideoVault();
   await seedPuzzles();
   await seedStarterMeals();
 
@@ -36,6 +39,7 @@ async function bootstrap() {
   app.use('/api/notes', requireAuth, notesRouter);
   app.use('/api/todos', requireAuth, todosRouter);
   app.use('/api/drop', requireAuth, dropRouter);
+  app.use('/api/videos', requireAuth, videosRouter);
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`My Hub API listening on port ${PORT}`);

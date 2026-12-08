@@ -16,7 +16,8 @@ A personal, modular dark-mode web application hub hosted via Docker Compose and 
 4. **Notes** — Split-pane personal markdown notes studio with categories, tags, pinning, archiving, live preview, and auto-save.
 5. **Todo** — Fast personal todo checklist with priorities, due dates, Today/Overdue filters, and 1-click completion.
 6. **Quick Drop** — Encrypted PC ↔ Phone text clipboard & file drop (AES-256-GCM at rest, UUID storage outside Nginx, TTL auto-expiry, burn-after-read, 50 MB/file & 500 MB quota).
-7. **Home** — Personal hub landing page with live stats across all modules.
+7. **Video Vault** — Offline Instagram Reels, YouTube Shorts, and TikTok archive (`yt-dlp` + `ffmpeg` local MP4s, categories like Workouts & Meals, loop & playback-speed player, personal notes, optional encrypted cookies).
+8. **Home** — Personal hub landing page with live stats across all modules.
 
 ## Running Locally with Docker
 

@@ -29,8 +29,10 @@ services:
       MYHUB_PASSWORD: ${MYHUB_PASSWORD:-}
       AUTH_SECRET: ${AUTH_SECRET:-}
       DROPS_DIR: /data/drops
+      MEDIA_DIR: /data/media
     volumes:
       - drops_data:/data/drops
+      - media_data:/data/media
     depends_on:
       db:
         condition: service_healthy
@@ -55,3 +57,4 @@ services:
 volumes:
   pgdata:
   drops_data:
+  media_data:

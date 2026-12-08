@@ -212,5 +212,41 @@ export async function runMigrations(): Promise<void> {
     );
 
     CREATE INDEX IF NOT EXISTS idx_drop_items_expires_at ON drop_items(expires_at);
+
+    -- M12: Video Vault (Instagram / YouTube Shorts / TikTok Archive)
+    CREATE TABLE IF NOT EXISTS saved_videos (
+      id SERIAL PRIMARY KEY,
+      source_url TEXT,
+      source_platform TEXT NOT NULL DEFAULT 'instagram',
+      title TEXT NOT NULL,
+      creator TEXT,
+      caption TEXT,
+      category TEXT NOT NULL DEFAULT 'Workouts',
+      tags JSONB NOT NULL DEFAULT '[]'::jsonb,
+      notes TEXT,
+      is_favorite BOOLEAN NOT NULL DEFAULT FALSE,
+      status TEXT NOT NULL DEFAULT 'downloading'
+        CHECK (status IN ('downloading', 'ready', 'failed')),
+      error_message TEXT,
+      video_storage_key TEXT,
+      thumb_storage_key TEXT,
+      duration_seconds INTEGER NOT NULL DEFAULT 0,
+      size_bytes BIGINT NOT NULL DEFAULT 0,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_saved_videos_category ON saved_videos(category, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS video_settings (
+      id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+      encrypted_cookies TEXT,
+      cookies_iv_hex TEXT,
+      cookies_auth_tag_hex TEXT,
+      cookies_updated_at TIMESTAMPTZ,
+      quota_mb INTEGER NOT NULL DEFAULT 5120
+    );
+
+    INSERT INTO video_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
   `);
 }

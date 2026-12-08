@@ -11,6 +11,7 @@ import { fetchNotesSummary, type NotesSummary } from './api/notes';
 import { fetchProjectsSummary, type ProjectsSummary } from './api/projects';
 import { fetchTodosSummary, type TodosSummary } from './api/todos';
 import { fetchDropSummary, type DropSummary } from './api/drop';
+import { fetchVideosSummary, type VideosSummary } from './api/videos';
 import { Layout } from './components/Layout';
 import { LoginScreen } from './components/LoginScreen';
 import { HomePage } from './pages/HomePage';
@@ -20,6 +21,7 @@ import { NotesPage } from './pages/notes/NotesPage';
 import { ProjectsPage } from './pages/projects/ProjectsPage';
 import { AssociationSolitairePage } from './pages/solitaire/AssociationSolitairePage';
 import { TodoPage } from './pages/todos/TodoPage';
+import { VideoVaultPage } from './pages/videos/VideoVaultPage';
 import type { HubTabId } from './registry/apps';
 
 function getTodayIso(): string {
@@ -40,6 +42,7 @@ export function App() {
   const [notesSummary, setNotesSummary] = useState<NotesSummary | null>(null);
   const [todosSummary, setTodosSummary] = useState<TodosSummary | null>(null);
   const [dropSummary, setDropSummary] = useState<DropSummary | null>(null);
+  const [videosSummary, setVideosSummary] = useState<VideosSummary | null>(null);
 
   const checkAuth = useCallback(async () => {
     try {
@@ -58,13 +61,14 @@ export function App() {
       const h = await fetchHealth();
       setHealth(h);
       const today = getTodayIso();
-      const [s, f, p, n, t, d] = await Promise.all([
+      const [s, f, p, n, t, d, v] = await Promise.all([
         fetchSolitaireStats(),
         fetchTodayFitnessSummary(today),
         fetchProjectsSummary(),
         fetchNotesSummary(),
         fetchTodosSummary(today),
         fetchDropSummary(),
+        fetchVideosSummary(),
       ]);
       setStats(s);
       setFitnessSummary(f);
@@ -72,6 +76,7 @@ export function App() {
       setNotesSummary(n);
       setTodosSummary(t);
       setDropSummary(d);
+      setVideosSummary(v);
     } catch {
       await checkAuth();
     }
@@ -125,6 +130,7 @@ export function App() {
           notesSummary={notesSummary}
           todosSummary={todosSummary}
           dropSummary={dropSummary}
+          videosSummary={videosSummary}
           health={health}
         />
       ) : activeTab === 'fitness' ? (
@@ -137,6 +143,8 @@ export function App() {
         <TodoPage onSummaryUpdated={refreshHubData} />
       ) : activeTab === 'drop' ? (
         <QuickDropPage onSummaryUpdated={refreshHubData} />
+      ) : activeTab === 'videos' ? (
+        <VideoVaultPage onSummaryUpdated={refreshHubData} />
       ) : (
         <AssociationSolitairePage onStatsUpdated={refreshHubData} />
       )}

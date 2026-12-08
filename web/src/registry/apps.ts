@@ -1,5 +1,13 @@
 import type { LucideIcon } from 'lucide-react';
-import { CheckSquare, Crown, Dumbbell, FolderKanban, StickyNote, UploadCloud } from 'lucide-react';
+import {
+  CheckSquare,
+  Clapperboard,
+  Crown,
+  Dumbbell,
+  FolderKanban,
+  StickyNote,
+  UploadCloud,
+} from 'lucide-react';
 
 export type HubTabId =
   | 'home'
@@ -8,7 +16,8 @@ export type HubTabId =
   | 'projects'
   | 'notes'
   | 'todo'
-  | 'drop';
+  | 'drop'
+  | 'videos';
 
 export interface HubAppDefinition {
   id: string;
@@ -98,6 +107,18 @@ export const HUB_APPS: HubAppDefinition[] = [
     category: 'Utilities',
     icon: UploadCloud,
     accentColor: 'from-cyan-500/20 to-indigo-500/20 border-cyan-500/30',
+  },
+  {
+    id: 'videos',
+    tabId: 'videos',
+    name: 'Video Vault',
+    tagline: 'Offline Instagram, Shorts & TikTok archive',
+    description:
+      'Download Instagram Reels, YouTube Shorts, and TikToks locally via yt-dlp into categories like Workouts & Meals with loop & speed controls.',
+    status: 'active',
+    category: 'Media Archive',
+    icon: Clapperboard,
+    accentColor: 'from-fuchsia-500/20 to-rose-500/20 border-fuchsia-500/30',
   },
 ];
 
